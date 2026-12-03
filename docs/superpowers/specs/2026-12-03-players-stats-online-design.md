@@ -173,3 +173,14 @@ partners, so Gautam wants:
 - Exact layout and wording of the new screens, within the app's existing look.
 - The sync queue's internals and retry timing.
 - Tab order and whether People sits inside Stats or Backup.
+
+## Decisions after the picture (Gautam, 2026-12-03)
+
+- **People is its own tab**: This game, History, Stats, People, Backup.
+- **Live scoreboard: yes, "updates every few seconds".** This replaces the non-goal above.
+  The scoring phone sends the score after each round. Other phones see "Live now" on
+  This game and can open Watch, which refreshes about every 5 seconds. Behind the same
+  family code. One live game per phone; with no signal the watchers see how old the
+  last update is.
+- **Keep Supabase awake automatically**: a scheduled GitHub run knocks on the project
+  every 3 days (the free plan sleeps after 7 days unused). It reads nothing.

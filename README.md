@@ -35,7 +35,30 @@ so it has to exist even though nothing on the page displays it. Verified: servin
 app without it leaves zero caches and no registration; with it, six entries and an
 active worker.
 
-## How scores are stored
+## Players, stats and saving online
+
+Each game is two pairs picked from a list of players (People tab). Stats are worked out
+on the phone from every logged game. Logged games are saved online in a Supabase project
+(Bukhara, ref `resznqexanlfbhhvdpqj`), so every family phone sees the same record. The
+phone keeps a full copy, so the app works with no signal and sends changes when it can.
+The game being scored is also sent after every round, so other phones can watch it live.
+
+### The family code
+
+Nothing online can be read or changed without the family code. It is never in this repo.
+
+- **Set or change it (once, by the owner):** Supabase → project Bukhara → SQL editor →
+  paste and run `select public.bk_set_code('your code');` (at least 6 characters).
+  Only a scrambled copy is stored, so nobody can look the code up later, not even in
+  Supabase; if it is forgotten, set a new one. Changing it asks every phone for the new one.
+- **On each phone (once):** the app shows "Type the family code" on This game. It is also
+  under Backup → Online saving.
+- Ten wrong tries in an hour pause online saving for everyone for that hour.
+
+`supabase/schema.sql` is the record of the online store. The free plan sleeps after 7 days
+unused; `.github/workflows/keep-awake.yml` knocks every 3 days so it does not.
+
+## How scores are stored (before players, kept for reference)
 
 Scores live in `localStorage` on the device that entered them. Nothing is uploaded
 anywhere and there is no account.

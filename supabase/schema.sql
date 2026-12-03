@@ -209,3 +209,61 @@ grant execute on function public.bk_hello(text), public.bk_pull(text, timestampt
 -- To set or change the family code, paste this ONE line in the Supabase SQL editor,
 -- with your code between the quotes (at least 6 characters):
 --   select public.bk_set_code('your code here');
+
+-- ---- Added 2026-12-03 (Gautam chose a live scoreboard and keep-awake) ----
+
+-- The game being scored right now, one row per phone. names are the two side labels
+-- as the scoring phone shows them, so watchers need not have synced new players.
+-- Rows older than 2 days are removed by bk_live_put, so the table stays tiny.
+create table public.live(
+  device     text primary key check (length(device) between 1 and 64),
+  game_id    bigint not null,
+  names      text[] not null check (array_length(names,1) = 2),
+  rounds     jsonb not null default '[]' check (jsonb_typeof(rounds) = 'array'),
+  played_on  date,
+  ended      boolean not null default false,
+  updated_at timestamptz not null default now()
+);
+alter table public.live enable row level security;
+revoke all on public.live from anon, authenticated;
+
+create function public.bk_live_put(p_code text, p_device text, p_game_id bigint, p_names text[],
+                                   p_rounds jsonb, p_played_on date, p_ended boolean) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare s text := bk_code_ok(p_code);
+begin
+  if s <> 'ok' then return jsonb_build_object('ok', false, 'error', s); end if;
+  if jsonb_typeof(p_rounds) <> 'array' or jsonb_array_length(p_rounds) > 500 then
+    return jsonb_build_object('ok', false, 'error', 'bad_rounds');
+  end if;
+  delete from live where updated_at < now() - interval '2 days';
+  insert into live(device, game_id, names, rounds, played_on, ended)
+  values (p_device, p_game_id, p_names, p_rounds, p_played_on, coalesce(p_ended,false))
+  on conflict (device) do update set game_id = excluded.game_id, names = excluded.names,
+    rounds = excluded.rounds, played_on = excluded.played_on, ended = excluded.ended,
+    updated_at = now();
+  return jsonb_build_object('ok', true);
+end $$;
+
+-- Live games from the last 6 hours that have not ended, newest first.
+create function public.bk_live_get(p_code text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare s text := bk_code_ok(p_code);
+begin
+  if s <> 'ok' then return jsonb_build_object('ok', false, 'error', s); end if;
+  return jsonb_build_object('ok', true, 'now', now(), 'live',
+    coalesce((select jsonb_agg(to_jsonb(l) order by l.updated_at desc) from live l
+              where not l.ended and l.updated_at > now() - interval '6 hours'), '[]'));
+end $$;
+
+-- Keep-awake knock from GitHub. Touches the database, returns nothing private, and does
+-- not take a family code, so it never counts as a wrong try.
+create function public.bk_ping() returns text
+language sql security definer set search_path = public as $$
+  select case when count(*) >= 0 then 'awake' end from games;
+$$;
+
+revoke execute on function public.bk_live_put(text, text, bigint, text[], jsonb, date, boolean),
+  public.bk_live_get(text), public.bk_ping() from public, anon, authenticated;
+grant execute on function public.bk_live_put(text, text, bigint, text[], jsonb, date, boolean),
+  public.bk_live_get(text), public.bk_ping() to anon;

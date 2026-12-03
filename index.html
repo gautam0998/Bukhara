@@ -216,6 +216,88 @@ textarea:focus{border-color:var(--bone);color:var(--bone);}
    They are plain text, not controls, so lifting the input above them costs
    nothing and stops the bottom of its target being swallowed. */
 .dateinput{padding:15px 0;margin:-15px 0;position:relative;z-index:1;}
+
+/* ---- players, picker, people, stats, live (2026-12-03) ---------------------- */
+.tab{font-size:12px;padding:9px 2px;}
+.status.wait .dot{background:var(--flag);} .status.wait span{color:var(--flag);}
+.tlabel{font-size:12.5px;font-weight:600;margin:0 0 8px;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;min-height:16px;}
+.tlabel.none{color:var(--dim);font-weight:500;}
+.topbar{display:flex;gap:8px;margin-bottom:12px;}
+.topbar .btn{flex:none;}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.chip{position:relative;background:var(--felt);border:1.5px solid var(--line);border-radius:10px;color:var(--bone);
+  font-family:var(--sans);font-size:14px;font-weight:500;padding:11px 12px;text-align:left;cursor:pointer;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:46px;min-width:0;}
+.chip .cn{min-width:0;overflow-wrap:anywhere;}
+.chip.g{border-color:var(--gold);background:rgba(232,176,75,.08);}
+.chip.j{border-color:var(--jade);background:rgba(87,196,176,.08);}
+.chip .tag{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;flex-shrink:0;}
+.chip.new{border-style:dashed;color:var(--muted);justify-content:center;}
+.chip.hid{color:var(--muted);}
+.pairs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;}
+.slot{font-size:14px;font-weight:600;padding:6px 0;border-bottom:1px solid rgba(42,66,61,.55);
+  overflow-wrap:anywhere;}
+.slot:last-child{border-bottom:0;}
+.slot.emptyslot{color:var(--dim);font-weight:400;}
+.link{background:none;border:0;color:var(--muted);font-family:inherit;font-size:12.5px;
+  text-decoration:underline;padding:12px 0;cursor:pointer;}
+.link.inl{padding:0;color:var(--gold);font-size:12.5px;}
+.prow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 0;
+  border-bottom:1px solid rgba(42,66,61,.55);}
+button.prow{width:100%;background:none;border-left:0;border-right:0;border-top:0;color:inherit;
+  font-family:inherit;text-align:left;cursor:pointer;}
+.prow .nm{font-size:15px;font-weight:600;min-width:0;overflow-wrap:anywhere;}
+.prow .ct{font-family:var(--mono);font-size:11px;color:var(--muted);flex-shrink:0;}
+.pacts{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 0 14px;
+  border-bottom:1px solid rgba(42,66,61,.55);}
+.pacts .btn{flex:none;}
+.pacts .wide{grid-column:1/3;}
+.addrow{display:flex;gap:8px;margin-bottom:6px;}
+.addrow input,.pacts input,.pacts select{flex:1;min-width:0;background:var(--felt);border:1.5px solid var(--line);
+  border-radius:10px;color:var(--bone);font-family:var(--sans);font-size:15px;height:46px;padding:0 12px;outline:none;}
+.addrow input:focus,.pacts input:focus{border-color:var(--bone);}
+.addrow button{flex:0 0 auto;background:var(--bone);color:var(--felt);border:0;border-radius:10px;
+  font-family:inherit;font-weight:600;font-size:14px;padding:0 16px;cursor:pointer;}
+.hint{font-size:12.5px;color:var(--gold);margin:4px 0 12px;line-height:1.6;}
+.pcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:13px;margin-bottom:10px;}
+.pctop{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px;}
+.pctop .nm{font-size:16px;font-weight:600;min-width:0;overflow-wrap:anywhere;}
+.pctop .pct{font-family:var(--mono);font-size:24px;font-weight:600;flex-shrink:0;}
+.kv{display:grid;grid-template-columns:repeat(3,1fr);gap:9px 8px;}
+.kv .k{font-family:var(--mono);font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);}
+.kv .v{font-family:var(--mono);font-size:14px;font-weight:600;margin-top:2px;}
+.bp{margin-top:11px;padding-top:10px;border-top:1px solid rgba(42,66,61,.55);font-size:12.5px;color:var(--muted);}
+.bp b{color:var(--bone);font-weight:600;}
+.pair{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:10px 0;border-bottom:1px solid rgba(42,66,61,.55);}
+.pair .nm{font-size:13.5px;font-weight:600;min-width:0;overflow-wrap:anywhere;}
+.pair .n{font-family:var(--mono);font-size:12px;color:var(--muted);text-align:right;}
+.pair .trk{grid-column:1/3;height:6px;background:var(--surface2);border-radius:3px;}
+.pair .trk div{height:100%;border-radius:3px;background:var(--bone);opacity:.75;}
+.h2h{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 13px;margin-bottom:8px;}
+.h2h .row{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;font-weight:600;}
+.h2h .row span:first-child{min-width:0;overflow-wrap:anywhere;}
+.h2h .sc{font-family:var(--mono);font-size:20px;font-weight:600;white-space:nowrap;}
+.codebox{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 15px;margin-bottom:18px;}
+.codebox h2{font-family:var(--sans);font-size:17px;margin:0 0 8px;}
+.codebox p{font-size:13px;color:var(--muted);line-height:1.5;margin:0 0 12px;}
+.codebox input{width:100%;background:var(--felt);border:1.5px solid var(--line);border-radius:10px;color:var(--bone);
+  font-family:var(--mono);font-size:18px;height:50px;padding:0 14px;outline:none;}
+.codebox input:focus{border-color:var(--bone);}
+.codebox .err{color:var(--flag);font-size:12.5px;margin:8px 0 0;}
+.solidbtn{width:100%;margin-top:10px;background:var(--bone);color:var(--felt);border:0;
+  border-radius:10px;height:46px;font-family:inherit;font-weight:600;font-size:14px;cursor:pointer;}
+.solidbtn:disabled{opacity:.3;}
+.note{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--surface);
+  border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-bottom:14px;font-size:13px;}
+.note.live{border-color:rgba(232,115,74,.5);}
+.note .btn{flex:none;}
+.livedot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--flag);margin-right:6px;
+  vertical-align:1px;}
+.gwarn{font-size:12px;color:var(--flag);margin:6px 0 0;}
+.chip::after,.link::after,button.prow::after{content:'';position:absolute;left:0;right:0;top:50%;
+  height:44px;transform:translateY(-50%);}
+.link,button.prow{position:relative;}
 </style>
 </head>
 <body>
@@ -223,12 +305,14 @@ textarea:focus{border-color:var(--bone);color:var(--bone);}
 
   <header>
     <h1>Bukhara</h1>
-    <span class="mono" id="gamecount">0 games logged</span>
+    <span class="mono" id="gamecount">0 games</span>
   </header>
 
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" aria-selected="true" data-view="game">This game</button>
     <button class="tab" role="tab" aria-selected="false" data-view="history">History</button>
+    <button class="tab" role="tab" aria-selected="false" data-view="stats">Stats</button>
+    <button class="tab" role="tab" aria-selected="false" data-view="people">People</button>
     <button class="tab" role="tab" aria-selected="false" data-view="backup">Backup</button>
   </div>
 
@@ -236,15 +320,20 @@ textarea:focus{border-color:var(--bone);color:var(--bone);}
 
   <!-- ============ GAME ============ -->
   <section id="view-game">
+    <div id="codecard"></div>
+    <div id="notes"></div>
+    <div class="topbar" id="playersbar">
+      <button class="btn" id="players">Players</button>
+    </div>
     <div class="teams">
       <div class="card" id="card0">
-        <input class="tname" id="name0" aria-label="Team 1 name">
+        <div class="tlabel" id="name0"></div>
         <div class="total" id="total0">0</div>
         <div class="rail"><div class="fill" id="fill0"></div><div class="mark" id="mark0"></div></div>
         <div class="cfoot"><span id="foot0">1000 to go</span><span>1000</span></div>
       </div>
       <div class="card" id="card1">
-        <input class="tname" id="name1" aria-label="Team 2 name">
+        <div class="tlabel" id="name1"></div>
         <div class="total" id="total1">0</div>
         <div class="rail"><div class="fill" id="fill1"></div><div class="mark" id="mark1"></div></div>
         <div class="cfoot"><span id="foot1">1000 to go</span><span>1000</span></div>
@@ -289,11 +378,29 @@ textarea:focus{border-color:var(--bone);color:var(--bone);}
     </div>
   </section>
 
+  <!-- ============ PICKER (for the board, or for a logged game) ============ -->
+  <section id="view-picker" class="hidden"></section>
+
+  <!-- ============ WATCH (another phone's game, live) ============ -->
+  <section id="view-watch" class="hidden"></section>
+
   <!-- ============ HISTORY ============ -->
   <section id="view-history" class="hidden"></section>
 
+  <!-- ============ STATS ============ -->
+  <section id="view-stats" class="hidden"></section>
+
+  <!-- ============ PEOPLE ============ -->
+  <section id="view-people" class="hidden"></section>
+
   <!-- ============ BACKUP ============ -->
   <section id="view-backup" class="hidden">
+    <div class="bsec">
+      <div class="label">Online saving</div>
+      <p id="onlinetext"></p>
+      <button class="btn full" id="codeagain">Type the family code</button>
+    </div>
+
     <div class="bsec">
       <div class="label">Share a picture</div>
       <p>Makes a PNG of the current scoreboard. Photos show up straight in the WhatsApp chat,
@@ -304,53 +411,64 @@ textarea:focus{border-color:var(--bone);color:var(--bone);}
 
     <div class="bsec">
       <div class="label">Save a file</div>
-      <p>Downloads everything as one file. On iPhone it opens the share sheet — save it to Files,
-         or send it to yourself on WhatsApp. This is the backup that survives a lost phone.</p>
+      <p>Downloads every player and game as one file. On iPhone it opens the share sheet &mdash;
+         save it to Files, or send it to yourself on WhatsApp.</p>
       <button class="btn full solid" id="export">Download backup file</button>
       <p style="margin-top:11px" id="lastexport"></p>
     </div>
 
     <div class="bsec">
       <div class="label">Load a file</div>
-      <p>Replaces everything currently in the app with the contents of a backup file.</p>
+      <p>Adds any games and players from a backup file that aren't here yet. It never removes
+         or changes anything already saved.</p>
       <input type="file" id="importfile" accept=".json,application/json" class="hidden">
       <button class="btn full" id="import">Choose backup file</button>
     </div>
 
     <div class="bsec">
       <div class="label">Restore points</div>
-      <p>The app keeps its last 20 states automatically. If something gets deleted by mistake,
-         roll back here.</p>
+      <p>The game being scored, saved automatically after every change (the last 20). Use one if
+         a round was removed by mistake. Logged games are not touched.</p>
       <div id="snaps"></div>
     </div>
 
     <div class="bsec">
       <div class="label">Copy &amp; paste</div>
-      <p>For moving between devices quickly.</p>
+      <p>The same as the file, as text.</p>
       <textarea id="exporttext" rows="3" readonly></textarea>
       <button class="btn full" style="margin-top:8px" id="copytext">Copy to clipboard</button>
       <textarea id="importtext" rows="3" placeholder="Paste a backup here" style="margin-top:14px"></textarea>
-      <button class="btn full" style="margin-top:8px" id="pastetext">Restore from text</button>
+      <button class="btn full" style="margin-top:8px" id="pastetext">Add from text</button>
     </div>
 
     <div class="bsec">
-      <div class="label">Danger</div>
-      <p>Wipes the current game, all logged games, and every restore point on this device.</p>
-      <button class="btn full warn" id="wipe">Erase everything</button>
+      <div class="label">Clear this phone</div>
+      <p id="cleartext">Empties this phone and forgets the family code. Games saved online are not
+         touched: they come back when the code is typed again.</p>
+      <button class="btn full warn" id="wipe">Clear this phone</button>
     </div>
   </section>
 
 </div>
 <div class="toast" id="toast"></div>
-
 <script>
 (function(){
 "use strict";
 
 var TARGET = 1000;
-var K = 'bukhara.state.v1';
-var SNAPK = 'bukhara.snapshots.v1';
+var K = 'bukhara.state.v1';          // the game on the board, this phone only
+var SNAPK = 'bukhara.snapshots.v1';  // restore points of the board
+var BOOKK = 'bukhara.book.v1';       // this phone's copy of every player and game
+var CODEK = 'bukhara.code.v1';       // the family code, once typed
+var DEVK = 'bukhara.device.v1';      // a random name for this phone (live scoreboard)
+var LEGACYK = 'bukhara.legacy.v1';   // untouched copy of the old game list, kept forever
 var MAXSNAP = 20;
+
+/* The online scorebook. Both values are public by design (Supabase's publishable key):
+   on their own they open nothing. Every call also needs the family code, which is never
+   in this file; it is typed once on each phone. */
+var SB_URL = 'https://resznqexanlfbhhvdpqj.supabase.co';
+var SB_KEY = 'sb_publishable_IwAmdORafxnAd5kjdjwuHQ_z2wLhkwi';
 
 /* ---------------- storage ---------------- */
 var storageOK = true;
@@ -358,58 +476,90 @@ try {
   localStorage.setItem('bukhara.probe','1');
   localStorage.removeItem('bukhara.probe');
 } catch(e){ storageOK = false; }
+function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+function lsSet(k,v){ try { localStorage.setItem(k,v); return true; } catch(e){ return false; } }
+function lsDel(k){ try { localStorage.removeItem(k); } catch(e){} }
 
 function todayISO(){
   var d=new Date(), p=function(n){ return (n<10?'0':'')+n; };
   return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
 }
+function cleanRounds(r){
+  return (Array.isArray(r)?r:[]).filter(function(x){return Array.isArray(x)&&x.length===2;})
+    .map(function(x){return [Number(x[0])||0, Number(x[1])||0];});
+}
+/* The board. lineup = [gold1, gold2, jade1, jade2] player ids, or null. gameId is set
+   when the first round is added, so the live scoreboard and the logged game share it.
+   names and archive are the OLD shape: read once for the carry-over, then emptied. */
 function blank(){
-  return { names:['Ankit & Gautam','Nidhi & Mummy'], rounds:[], acked:[false,false],
-           archive:[], lastExport:null, date:todayISO() };
+  return { rounds:[], acked:[false,false], lineup:null, gameId:null, lastExport:null,
+           date:todayISO(), codeLater:false, carried:true, names:null, archive:[] };
 }
 function sane(d){
-  if(!d || typeof d!=='object') return null;
-  if(!Array.isArray(d.rounds)) return null;
+  if(!d || typeof d!=='object' || !Array.isArray(d.rounds)) return null;
+  var lu = Array.isArray(d.lineup)&&d.lineup.length===4 ? d.lineup.map(String) : null;
   return {
-    names: (Array.isArray(d.names)&&d.names.length===2) ? d.names : blank().names,
-    rounds: d.rounds.filter(function(r){return Array.isArray(r)&&r.length===2;})
-                    .map(function(r){return [Number(r[0])||0, Number(r[1])||0];}),
+    rounds: cleanRounds(d.rounds),
     acked: Array.isArray(d.acked)&&d.acked.length===2 ? d.acked : [false,false],
-    archive: (Array.isArray(d.archive) ? d.archive : []).map(function(g){
-      if(!g.date) g.date = (g.endedAt||'').slice(0,10) || todayISO();
-      return g;
-    }),
+    lineup: lu,
+    gameId: d.gameId || null,
     lastExport: d.lastExport || null,
-    date: /^\d{4}-\d{2}-\d{2}$/.test(d.date||'') ? d.date : todayISO()
+    date: /^\d{4}-\d{2}-\d{2}$/.test(d.date||'') ? d.date : todayISO(),
+    codeLater: !!d.codeLater,
+    carried: !!d.carried,
+    names: Array.isArray(d.names)&&d.names.length===2 ? d.names : null,
+    archive: Array.isArray(d.archive) ? d.archive : []
   };
 }
 
 var S;
-try { S = sane(JSON.parse(localStorage.getItem(K))) || blank(); }
-catch(e){ S = blank(); }
+try { S = sane(JSON.parse(lsGet(K))) || blank(); } catch(e){ S = blank(); }
+// A phone that has never run any version starts carried; one with old data does not.
+if(lsGet(K)===null) S.carried = true;
+
+/* The book. players/games keyed by id (string). dirty: changes not yet online,
+   'p:<id>' or 'g:<id>' -> {mode:'up'|'add', v}. 'add' only adds what is missing online
+   (carry-over, loaded files); 'up' saves this version. merges: merges waiting to be sent,
+   in order. rejected: games the online book refused, id -> reason, shown until fixed. */
+function blankBook(){
+  return { players:{}, games:{}, since:null, joined:false, dirty:{}, merges:[], rejected:{}, v:0 };
+}
+var B;
+try { B = JSON.parse(lsGet(BOOKK)); } catch(e){ B = null; }
+if(!B || typeof B!=='object' || !B.players || !B.games) B = blankBook();
+['dirty','rejected'].forEach(function(k){ if(!B[k]||typeof B[k]!=='object') B[k]={}; });
+if(!Array.isArray(B.merges)) B.merges=[];
+
+var DEV = lsGet(DEVK);
+if(!DEV){ DEV = 'd'+Date.now().toString(36)+Math.random().toString(36).slice(2,8); lsSet(DEVK,DEV); }
+
+function code(){ return lsGet(CODEK); }
 
 var saveTimer=null;
 function save(snapshot){
-  if(!storageOK){ setStatus(false,'This browser is blocking storage — use Backup'); return; }
+  if(!storageOK){ paintStatus(); return; }
   clearTimeout(saveTimer);
   saveTimer = setTimeout(function(){
-    try {
-      localStorage.setItem(K, JSON.stringify(S));
-      if(snapshot) pushSnap();
-      setStatus(true,'Saved');
-    } catch(e){
-      setStatus(false,'Storage full — download a backup file');
-    }
+    if(!lsSet(K, JSON.stringify(S))) storageFull=true;
+    if(snapshot) pushSnap();
+    paintStatus();
   }, 120);
 }
-function snaps(){
-  try { return JSON.parse(localStorage.getItem(SNAPK)) || []; } catch(e){ return []; }
+var storageFull=false;
+function saveBook(){
+  if(!lsSet(BOOKK, JSON.stringify(B))) storageFull=true;
 }
+function snaps(){
+  try { return JSON.parse(lsGet(SNAPK)) || []; } catch(e){ return []; }
+}
+/* A restore point holds the board only. Logged games live in the book, which a restore
+   never touches: the online record is the master. */
 function pushSnap(){
   try {
     var list = snaps();
-    list.unshift({ t: Date.now(), d: JSON.stringify(S) });
-    localStorage.setItem(SNAPK, JSON.stringify(list.slice(0, MAXSNAP)));
+    list.unshift({ t: Date.now(), d: JSON.stringify({ rounds:S.rounds, lineup:S.lineup,
+      date:S.date, acked:S.acked, gameId:S.gameId }) });
+    lsSet(SNAPK, JSON.stringify(list.slice(0, MAXSNAP)));
   } catch(e){}
 }
 
@@ -420,10 +570,6 @@ function esc(s){ return String(s).replace(/[&<>"']/g,function(c){
 function sum(rounds,t){ var n=0; for(var i=0;i<rounds.length;i++) n+=rounds[i][t]||0; return n; }
 function hitRound(rounds,t){ var c=0; for(var i=0;i<rounds.length;i++){ c+=rounds[i][t]||0;
   if(c>=TARGET) return i+1; } return null; }
-function fmtDate(iso){
-  var d=new Date(iso);
-  return d.toLocaleDateString(undefined,{day:'numeric',month:'short'});
-}
 function fmtWhen(ms){
   var d=new Date(ms), now=new Date();
   var sameDay = d.toDateString()===now.toDateString();
@@ -431,19 +577,377 @@ function fmtWhen(ms){
                  : d.toLocaleDateString(undefined,{day:'numeric',month:'short'})+' '+
                    d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
 }
+function fmtDay(iso){
+  if(!iso) return '';
+  var d=new Date(iso+'T00:00:00');
+  return isNaN(d) ? iso : d.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
+}
 var toastTimer=null;
 function toast(msg){
   var t=$('toast'); t.textContent=msg; t.classList.add('show');
   clearTimeout(toastTimer); toastTimer=setTimeout(function(){t.classList.remove('show');},2600);
 }
-function setStatus(ok,text){
-  var s=$('status'); s.className='status '+(ok?'ok':'bad'); $('statustext').textContent=text;
+function setStatus(kind,text){
+  var s=$('status'); s.className='status '+kind; $('statustext').textContent=text;
 }
 function colorOf(t){ return t===0 ? 'var(--gold)' : 'var(--jade)'; }
 function signColor(v,fallback){ return v<0 ? 'var(--flag)' : (fallback||'var(--bone)'); }
-function fmtSigned(v){ return v<0 ? '\u2212'+Math.abs(v) : String(v); }
+function fmtSigned(v){ return v<0 ? '−'+Math.abs(v) : String(v); }
+function norm(s){ return String(s||'').trim().replace(/\s+/g,' ').toLowerCase(); }
+function plural(n,w){ return n+' '+w+(n===1?'':'s'); }
 
-/* ---------------- render ---------------- */
+/* ---------------- players and games ---------------- */
+function newPid(){ return 'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+/* Game ids: milliseconds x 1000 + a random 0-999, so two phones logging in the same
+   millisecond still differ. Old games keep their old millisecond ids. */
+function newGid(){ return Date.now()*1000 + Math.floor(Math.random()*1000); }
+
+function player(id){ return id ? B.players[id] : null; }
+function playerName(id){
+  var p=player(id);
+  if(!p) return 'Unknown';
+  if(p.deleted) return 'Former player';
+  return p.name;
+}
+function sideIds(lu,t){ return lu ? [lu[t*2], lu[t*2+1]] : null; }
+function pairLabel(ids){ return ids ? playerName(ids[0])+' & '+playerName(ids[1]) : ''; }
+function boardLabel(t){ return S.lineup ? pairLabel(sideIds(S.lineup,t)) : ''; }
+function livePlayers(){
+  return Object.keys(B.players).map(function(k){return B.players[k];})
+    .filter(function(p){ return !p.deleted; })
+    .sort(function(a,b){ return a.name.localeCompare(b.name); });
+}
+function findByName(name){
+  var n=norm(name), out=null;
+  livePlayers().forEach(function(p){ if(!out && norm(p.name)===n) out=p; });
+  return out;
+}
+/* Logged games in play order (date, then id). The game on the board, if it was reopened,
+   is left out: it is being changed. */
+function liveGames(){
+  return Object.keys(B.games).map(function(k){return B.games[k];})
+    .filter(function(g){ return !g.deleted && String(g.id)!==String(S.gameId); })
+    .sort(function(a,b){ return a.played_on<b.played_on?-1:a.played_on>b.played_on?1:a.id-b.id; });
+}
+function gamesOf(pid){
+  return liveGames().filter(function(g){
+    return !g.needs && (g.side_a.indexOf(pid)>=0 || g.side_b.indexOf(pid)>=0); }).length;
+}
+function gameLabel(g,t){
+  if(g.needs) return (g.old&&g.old[t]) || '?';
+  return pairLabel(t===0?g.side_a:g.side_b);
+}
+
+/* Mark something as changed: it goes online with the next send. */
+var kickT=null;
+function touch(kind,id,mode){
+  var k=kind+':'+id, cur=B.dirty[k];
+  B.v=(B.v||0)+1;
+  B.dirty[k]={ mode: (cur&&cur.mode==='up') ? 'up' : (mode||'up'), v:B.v };
+  if(kind==='g') delete B.rejected[String(id)];
+  saveBook();
+  clearTimeout(kickT); kickT=setTimeout(sync,400);
+  paintStatus();
+}
+function createPlayer(name){
+  var p={ id:newPid(), name:name.trim().replace(/\s+/g,' ').slice(0,60), hidden:false, deleted:false, merged_into:null };
+  B.players[p.id]=p; touch('p',p.id,'up');
+  return p;
+}
+
+/* ---------------- carry-over of the old game list ----------------
+   Old games kept two team names ("Ankit & Gautam"). Each splits on "&" into two
+   players, matched by name ignoring case and spaces, or created. A name that does not
+   split into exactly two different people, or a game with one person on both sides,
+   becomes a game marked "needs players": it is kept, shown in History with a
+   "Who played?" button, and never sent online until someone picks its players.
+   Games keep their old id, and an id already in the book is skipped, so carrying the
+   same games over twice, or from two phones, can never add one twice. */
+function pairFromName(s){
+  var parts=String(s||'').split('&').map(function(x){return x.trim().replace(/\s+/g,' ');})
+    .filter(Boolean);
+  if(parts.length!==2 || norm(parts[0])===norm(parts[1])) return null;
+  return parts.map(function(n){ var p=findByName(n); return (p||createPlayer(n)).id; });
+}
+function carryOver(archive, namesNow){
+  var added=0, needs=0;
+  (archive||[]).forEach(function(g){
+    if(!g || g.id===undefined || g.id===null || !isFinite(Number(g.id))) return;
+    var id=String(Number(g.id));
+    if(B.games[id]) return;
+    var nm=(Array.isArray(g.names)&&g.names.length===2) ? g.names : (namesNow||['','']);
+    var a=pairFromName(nm[0]), b=pairFromName(nm[1]);
+    var ok=!!(a&&b) && a.concat(b).filter(function(x,i,all){return all.indexOf(x)===i;}).length===4;
+    B.games[id]={ id:Number(g.id), played_on: g.date || String(g.endedAt||'').slice(0,10) || todayISO(),
+      side_a: ok?a:null, side_b: ok?b:null, rounds: cleanRounds(g.rounds),
+      ended_at: g.endedAt || null, deleted:false, old:[String(nm[0]||''),String(nm[1]||'')], needs:!ok };
+    touch('g',id,'add');
+    added++; if(!ok) needs++;
+  });
+  return {added:added, needs:needs};
+}
+function carryOverOnce(){
+  if(S.carried) return;
+  pushSnap();
+  if(S.archive.length && lsGet(LEGACYK)===null) lsSet(LEGACYK, JSON.stringify({archive:S.archive, names:S.names}));
+  var r=carryOver(S.archive, S.names);
+  if(!S.lineup && S.names){
+    var a=pairFromName(S.names[0]), b=pairFromName(S.names[1]);
+    if(a&&b&&a.concat(b).filter(function(x,i,all){return all.indexOf(x)===i;}).length===4) S.lineup=a.concat(b);
+  }
+  S.archive=[]; S.names=null; S.carried=true;
+  lsSet(K, JSON.stringify(S));
+  if(r.added) toast(plural(r.added,'game')+' moved into the new scorebook');
+}
+
+/* ---------------- talking to Supabase ----------------
+   Every call is a POST, which the offline helper (sw.js) never stores or replays. */
+function rpc(fn, body){
+  var ctl = typeof AbortController!=='undefined' ? new AbortController() : null;
+  var t = setTimeout(function(){ if(ctl) ctl.abort(); }, 12000);
+  return fetch(SB_URL+'/rest/v1/rpc/'+fn, { method:'POST', cache:'no-store',
+      headers:{ 'apikey':SB_KEY, 'Content-Type':'application/json' },
+      body:JSON.stringify(body), signal: ctl?ctl.signal:undefined })
+    .then(function(r){ clearTimeout(t); if(!r.ok) throw new Error('http '+r.status); return r.json(); },
+          function(e){ clearTimeout(t); throw e; });
+}
+var CODE_ERRORS=['wrong','locked','not_set'];
+function check(res){
+  if(!res || res.ok===false){
+    var e=new Error((res&&res.error)||'bad answer');
+    if(res && CODE_ERRORS.indexOf(res.error)>=0) e.codeErr=res.error;
+    throw e;
+  }
+  return res;
+}
+
+var net='idle';            // 'idle' | 'busy' | 'ok' | 'down'
+var codeProblem=null;      // 'wrong' | 'locked' | 'not_set' | null
+var problemText=null;      // a one-off problem worth showing (merge refused)
+var sending=false, again=false, retryT=null, lockUntil=0;
+/* Redraw after a fetch only when something changed, and never under someone's thumb:
+   while a box is being typed in or a confirm button is armed, it waits for the next. */
+var changed=false;
+var gen=0;   // goes up when the phone is cleared, so a reply still on its way is ignored
+function safeRender(){
+  if(!changed) return;
+  var a=document.activeElement;
+  if(armedBtn || (a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName) && a.id!=='in0' && a.id!=='in1')) return;
+  changed=false; renderAll();
+}
+
+function pIn(p){ return { id:p.id, name:p.name||'', hidden:!!p.hidden, deleted:!!p.deleted,
+  merged_into:p.merged_into||null }; }
+function gIn(g){ return { id:Number(g.id), played_on:g.played_on, side_a:g.side_a, side_b:g.side_b,
+  rounds:cleanRounds(g.rounds), ended_at:g.ended_at||null, deleted:!!g.deleted, needs:false }; }
+function gOut(g){ return { id:Number(g.id), played_on:g.played_on, side_a:g.side_a, side_b:g.side_b,
+  rounds:g.rounds, ended_at:g.ended_at, deleted:!!g.deleted }; }
+
+/* First time this phone talks to the online book (or after Clear this phone):
+   take everything online, then match players made on this phone to online players with
+   the same name, so two phones that both typed "Ankit" end up with one Ankit. Whatever
+   is only on this phone is then sent as add-only, which can never overwrite or double. */
+function join(){
+  var g0=gen;
+  return rpc('bk_pull',{p_code:code(), p_since:null}).then(check).then(function(res){
+    if(g0!==gen) return;   // the phone was cleared meanwhile: this answer is for the old book
+    pushSnap();
+    var onP={}, onG={}, byName={};
+    res.players.forEach(function(p){ onP[p.id]=p;
+      if(!p.deleted && !byName[norm(p.name)]) byName[norm(p.name)]=p.id; });
+    res.games.forEach(function(g){ onG[String(g.id)]=g; });
+    var map={};
+    Object.keys(B.players).forEach(function(id){
+      var p=B.players[id];
+      if(onP[id] || p.deleted) return;
+      var hit=byName[norm(p.name)];
+      if(hit) map[id]=hit;
+    });
+    remap(map);
+    res.players.forEach(function(p){ B.players[p.id]=pIn(p); delete B.dirty['p:'+p.id]; });
+    res.games.forEach(function(g){ var id=String(g.id);
+      B.games[id]=gIn(g); delete B.dirty['g:'+id]; });
+    Object.keys(B.players).forEach(function(id){ if(!onP[id]) touchQuiet('p',id,'add'); });
+    Object.keys(B.games).forEach(function(id){ if(!onG[id]) touchQuiet('g',id,'add'); });
+    B.since=res.now; B.joined=true; changed=true; saveBook();
+  });
+}
+function touchQuiet(kind,id,mode){
+  var k=kind+':'+id, cur=B.dirty[k];
+  B.v=(B.v||0)+1;
+  B.dirty[k]={ mode:(cur&&cur.mode==='up')?'up':mode, v:B.v };
+}
+/* Replace player ids everywhere on this phone (games, the board, the picker). */
+function remap(map){
+  if(!Object.keys(map).length) return;
+  function m(id){ return map[id]||id; }
+  Object.keys(B.games).forEach(function(k){ var g=B.games[k];
+    if(g.needs) return;
+    var a=g.side_a.map(m), b=g.side_b.map(m);
+    if(a.join()!==g.side_a.join() || b.join()!==g.side_b.join()){ g.side_a=a; g.side_b=b; touchQuiet('g',k,'up'); }
+  });
+  if(S.lineup) S.lineup=S.lineup.map(m);
+  if(pick) pick.picks=pick.picks.map(m);
+  Object.keys(map).forEach(function(id){ delete B.players[id]; delete B.dirty['p:'+id]; });
+  lsSet(K, JSON.stringify(S));
+}
+
+function pull(){
+  var g0=gen;
+  return rpc('bk_pull',{p_code:code(), p_since:B.since}).then(check).then(function(res){
+    if(g0!==gen) return;
+    var merging={}; B.merges.forEach(function(x){ merging[x.from]=1; });
+    res.players.forEach(function(p){
+      if(B.dirty['p:'+p.id] || merging[p.id]) return;   // ours is newer: it is on its way
+      var n=pIn(p); if(JSON.stringify(n)!==JSON.stringify(B.players[p.id])) changed=true;
+      B.players[p.id]=n;
+    });
+    res.games.forEach(function(g){
+      var id=String(g.id), o=B.games[id];
+      // Ours is on its way, so keep it, unless ours still waits for "Who played?":
+      // then another phone has already picked the players, and theirs is the answer.
+      if(B.dirty['g:'+id] && !(o && o.needs)) return;
+      delete B.dirty['g:'+id];
+      var n=gIn(g);
+      if(!o || JSON.stringify(gOut(n))!==JSON.stringify(gOut(o)) || o.needs) changed=true;
+      B.games[id]=n; delete B.rejected[id];
+    });
+    B.since=res.now; saveBook();
+  });
+}
+
+function pushAll(){
+  var snap=JSON.parse(JSON.stringify(B.dirty));
+  var merging={}; B.merges.forEach(function(x){ merging[x.from]=1; });
+  var calls={ pa:[], pu:[], ga:[], gu:[] };
+  Object.keys(snap).forEach(function(k){
+    var kind=k[0], id=k.slice(2), mode=snap[k].mode;
+    if(kind==='p'){
+      var p=B.players[id]; if(!p || merging[id]){ if(!p) delete B.dirty[k]; return; }
+      calls[mode==='add'?'pa':'pu'].push({id:p.id, name:p.name, hidden:p.hidden, deleted:p.deleted});
+    } else {
+      var g=B.games[id]; if(!g){ delete B.dirty[k]; return; }
+      if(g.needs) return;                                  // waits for "Who played?"
+      calls[mode==='add'?'ga':'gu'].push(gOut(g));
+    }
+  });
+  function clear(kind,id){ var k=kind+':'+id; if(B.dirty[k]&&snap[k]&&B.dirty[k].v===snap[k].v) delete B.dirty[k]; }
+  var steps=[['pa',true],['pu',false],['ga',true],['gu',false]];
+  var chain=Promise.resolve();
+  steps.forEach(function(st){
+    chain=chain.then(function(){
+      var list=calls[st[0]]; if(!list.length) return;
+      var isP=st[0][0]==='p';
+      return rpc('bk_push',{p_code:code(), p_players:isP?list:[], p_games:isP?[]:list, p_add_only:st[1]})
+        .then(check).then(function(res){
+          var bad={}; (res.rejected||[]).forEach(function(x){ bad[String(x.id)]=x.why; });
+          list.forEach(function(r){
+            if(isP) clear('p',r.id);
+            else { var id=String(r.id); if(bad[id]){ B.rejected[id]=bad[id]; delete B.dirty['g:'+id]; } else clear('g',id); }
+          });
+          saveBook();
+        });
+    });
+  });
+  return chain.then(function sendMerges(){
+    if(!B.merges.length) return;
+    var x=B.merges[0];
+    return rpc('bk_merge',{p_code:code(), p_from:x.from, p_into:x.into}).then(function(res){
+      if(res && res.ok===false && CODE_ERRORS.indexOf(res.error)>=0) check(res);
+      if(res && res.ok===false && res.error==='same_game'){
+        problemText='Couldn’t merge two players online: they played in the same game';
+        B.since=null;   // take the online version of everyone back on the next fetch
+        delete B.dirty['p:'+x.from];
+      }
+      B.merges.shift(); saveBook();
+      return sendMerges();
+    });
+  });
+}
+
+/* Send what is waiting, then fetch what changed. Runs on open, when the phone comes back
+   online, a moment after every change, and every minute while the app is open. A wrong
+   code is never retried by itself: every phone retrying would use up the 10 tries. */
+function sync(){
+  if(!code() || Date.now()<lockUntil){ paintStatus(); return Promise.resolve(); }
+  if(sending){ again=true; return Promise.resolve(); }
+  sending=true; again=false; net='busy'; paintStatus();
+  var g0=gen;
+  var step = B.joined ? Promise.resolve() : join();
+  return step.then(pushAll).then(pull).then(function(){
+    if(g0!==gen){ again=true; return; }   // cleared meanwhile: start over
+    net='ok'; codeProblem=null;
+  }).catch(function(e){
+    if(g0!==gen){ again=true; return; }
+    if(e && e.codeErr){ onCodeProblem(e.codeErr); changed=true; }
+    else { net='down'; clearTimeout(retryT); retryT=setTimeout(sync,30000); }
+  }).then(function(){
+    sending=false; paintStatus(); safeRender();
+    if(again) sync();
+  });
+}
+function onCodeProblem(kind){
+  codeProblem=kind; net='idle';
+  if(kind==='wrong'){ lsDel(CODEK); S.codeLater=false; lsSet(K, JSON.stringify(S)); }
+  else lockUntil=Date.now()+10*60*1000;
+}
+
+/* ---------------- status line ----------------
+   Green only when everything on this phone is online. Orange whenever something is
+   waiting, so "saved online" and "saved on this phone" never look alike. */
+function paintStatus(){
+  var pend=Object.keys(B.dirty).filter(function(k){
+    var g=k[0]==='g'&&B.games[k.slice(2)]; return !(g&&g.needs); }).length + B.merges.length;
+  var rej=Object.keys(B.rejected).length;
+  if(!storageOK) return setStatus('bad','This browser is blocking storage — use Backup');
+  if(storageFull) return setStatus('bad','Phone storage full — download a backup file');
+  if(codeProblem==='wrong') return setStatus('bad','The family code didn’t work — type it again');
+  if(codeProblem==='locked') return setStatus('bad','Too many wrong codes were tried — online saving paused, try later');
+  if(codeProblem==='not_set') return setStatus('bad','Online saving isn’t set up yet — saved on this phone');
+  if(!code()) return setStatus('wait','Saved on this phone only — type the family code to save online');
+  if(problemText) return setStatus('bad',problemText);
+  if(rej) return setStatus('bad',plural(rej,'game')+' couldn’t be saved online — see History');
+  if(pend) return setStatus('wait', net==='down' ? 'Saved on this phone, will send when online'
+                                                 : 'Saved on this phone, sending…');
+  if(net==='down') return setStatus('ok','Saved online · no signal, showing this phone’s copy');
+  if(net==='ok') return setStatus('ok','Saved online');
+  return setStatus('wait','Checking the online scorebook…');
+}
+
+/* ---------------- live scoreboard ----------------
+   The scoring phone sends the board after each change; other phones see "Live now"
+   and can watch it, refreshed every few seconds. Best effort: with no signal nothing is
+   sent and watchers see how old the last update is. */
+function livePut(ended){
+  if(!code() || !B.joined || !S.gameId || !S.lineup) return;
+  rpc('bk_live_put',{ p_code:code(), p_device:DEV, p_game_id:S.gameId,
+    p_names:[boardLabel(0),boardLabel(1)], p_rounds:S.rounds, p_played_on:S.date, p_ended:!!ended })
+    .catch(function(){});
+}
+var liveList=[], liveAt=0, liveServerNow=null, liveT=null, watching=null;
+function liveGet(){
+  if(!code() || !B.joined || document.hidden || codeProblem) return;
+  rpc('bk_live_get',{p_code:code()}).then(function(res){
+    if(!res || res.ok===false) return;
+    liveServerNow=Date.parse(res.now); liveAt=Date.now();
+    liveList=(res.live||[]).filter(function(l){ return l.device!==DEV; });
+    renderNotes();
+    if(watching) renderWatch();
+  }).catch(function(){ if(watching) renderWatch(); });
+}
+function liveLoop(){
+  clearTimeout(liveT);
+  liveGet();
+  liveT=setTimeout(liveLoop, watching ? 5000 : 15000);
+}
+function ago(iso){
+  var s=Math.max(0, Math.round(((liveServerNow||Date.parse(iso)) + (Date.now()-liveAt) - Date.parse(iso))/1000));
+  if(s<15) return 'just now';
+  if(s<90) return s+' seconds ago';
+  return Math.round(s/60)+' min ago';
+}
+
+/* ---------------- render: This game ---------------- */
 function renderGame(){
   var totals=[sum(S.rounds,0),sum(S.rounds,1)];
   var first=[hitRound(S.rounds,0),hitRound(S.rounds,1)];
@@ -455,8 +959,10 @@ function renderGame(){
   var scale=Math.max(TARGET*1.12, Math.max(totals[0],totals[1])*1.08);
 
   for(var t=0;t<2;t++){
-    $('name'+t).value=S.names[t];
-    $('flabel'+t).textContent=S.names[t];
+    var lbl=boardLabel(t);
+    $('name'+t).textContent = lbl || 'Pick players';
+    $('name'+t).className = 'tlabel'+(lbl?'':' none');
+    $('flabel'+t).textContent = lbl || (t===0?'Pair 1':'Pair 2');
     $('total'+t).textContent=fmtSigned(totals[t]);
     $('total'+t).style.color=signColor(totals[t],colorOf(t));
     $('fill'+t).style.width=Math.max(0,Math.min(100,(totals[t]/scale)*100))+'%';
@@ -474,24 +980,30 @@ function renderGame(){
   for(var i=0;i<2;i++){ if(hits[i]!==null && !S.acked[i]){ b=i; break; } }
   if(b>=0){
     $('banner').classList.remove('hidden');
-    $('bannertext').innerHTML='<strong>'+esc(S.names[b])+'</strong> reached 1000 in round '+
+    $('bannertext').innerHTML='<strong>'+esc(boardLabel(b)||(b===0?'Pair 1':'Pair 2'))+'</strong> reached 1000 in round '+
       hits[b]+'. Time to make their change to the game.';
     $('bannerack').dataset.team=b;
   } else $('banner').classList.add('hidden');
 
+  // "Players" before round 1 only; afterwards the line-up is part of the game.
+  $('playersbar').classList.toggle('hidden', S.rounds.length>0);
+  $('players').textContent = S.lineup ? 'Change players' : 'Pick 4 players';
+  $('players').className = 'btn'+(S.lineup?'':' solid');
+
   $('roundlabel').textContent='Round '+(S.rounds.length+1);
   $('gamedate').value=S.date;
-  $('gamecount').textContent=S.archive.length+' game'+(S.archive.length===1?'':'s')+' logged';
+  var n=liveGames().length;
+  $('gamecount').textContent=plural(n,'game')+(code()?'':' on this phone');
   $('gametools').classList.toggle('hidden', S.rounds.length===0);
   $('share').classList.toggle('hidden', S.rounds.length===0);
 
   var html='';
   if(S.rounds.length===0){
-    html='<div class="empty">One score per team, per round.<br>Totals build up until a team reaches 1000.</div>';
+    html='<div class="empty">One score per pair, per round.<br>Totals build up until a pair reaches 1000.</div>';
   } else {
     html='<div class="thead"><span>Rd</span>'+
-         '<span style="color:var(--gold)">'+esc(S.names[0])+'</span>'+
-         '<span style="color:var(--jade)">'+esc(S.names[1])+'</span><span></span></div>';
+         '<span style="color:var(--gold)">'+esc(boardLabel(0)||'Pair 1')+'</span>'+
+         '<span style="color:var(--jade)">'+esc(boardLabel(1)||'Pair 2')+'</span><span></span></div>';
     var ra=0, rb=0, run=[];
     for(var j=0;j<S.rounds.length;j++){ ra+=S.rounds[j][0]; rb+=S.rounds[j][1]; run.push([ra,rb]); }
     for(var k=S.rounds.length-1;k>=0;k--){
@@ -506,94 +1018,222 @@ function renderGame(){
     }
   }
   $('rounds').innerHTML=html;
+  renderCodeCard();
+  renderNotes();
 }
 
-/* Which logged game is expanded, by id. History re-renders wholesale, so this
-   has to live outside it or the card would snap shut after every edit. */
+/* The one-time family code card. */
+var codeErr='';
+function renderCodeCard(){
+  var el=$('codecard');
+  if(code() || S.codeLater){ el.innerHTML=''; return; }
+  if(el.querySelector('#codein')) { el.querySelector('.err').textContent=codeErr; return; }
+  el.innerHTML='<div class="codebox"><h2>Type the family code</h2>'+
+    '<p>Once on this phone. Then every game you log is saved online and shows on everyone’s phone. '+
+    'Until then, games stay on this phone.</p>'+
+    '<input id="codein" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Family code">'+
+    '<div class="err"></div>'+
+    '<button class="solidbtn" id="codesave">Save code</button>'+
+    '<button class="link" id="codelater" style="display:block;margin:4px auto 0">Not now</button></div>';
+  el.querySelector('.err').textContent=codeErr;
+}
+function submitCode(){
+  var inp=$('codein'), btn=$('codesave');
+  var v=(inp.value||'').trim();
+  if(v.length<6){ codeErr='The family code has at least 6 characters.'; renderCodeCard(); return; }
+  btn.disabled=true; btn.textContent='Checking…';
+  rpc('bk_hello',{p_code:v}).then(function(res){
+    if(res && res.ok){
+      lsSet(CODEK,v); codeErr=''; codeProblem=null; lockUntil=0;
+      $('codecard').innerHTML=''; toast('Code saved — sending your games');
+      sync().then(liveLoop);
+      return;
+    }
+    var e=res&&res.error;
+    codeErr = e==='wrong' ? 'That isn’t the family code.'
+            : e==='locked' ? 'Too many wrong tries. Try again in an hour.'
+            : e==='not_set' ? 'Online saving isn’t set up yet.' : 'Something went wrong. Try again.';
+    btn.disabled=false; btn.textContent='Save code'; renderCodeCard();
+  }).catch(function(){
+    codeErr='No signal. Try again when you’re online.';
+    btn.disabled=false; btn.textContent='Save code'; renderCodeCard();
+  });
+}
+
+/* Notes on This game: old games that need players, and another phone's live game. */
+function renderNotes(){
+  var h='';
+  var needs=liveGames().filter(function(g){return g.needs;}).length;
+  if(needs) h+='<div class="note"><span>'+plural(needs,'old game')+(needs===1?' needs its':' need their')+' players picked</span>'+
+               '<button class="btn" data-go="needs">Pick now</button></div>';
+  liveList.forEach(function(l){
+    var r=cleanRounds(l.rounds);
+    h+='<div class="note live"><span><span class="livedot"></span><b>Live now</b> &middot; '+
+       esc(l.names[0])+' <span class="mono">'+fmtSigned(sum(r,0))+'&ndash;'+fmtSigned(sum(r,1))+'</span> '+
+       esc(l.names[1])+'</span><button class="btn" data-watch="'+esc(l.device)+'">Watch</button></div>';
+  });
+  $('notes').innerHTML=h;
+}
+
+function renderWatch(){
+  var el=$('view-watch');
+  var l=null; liveList.forEach(function(x){ if(x.device===watching) l=x; });
+  var h='<div class="topbar"><button class="btn" data-back="1">&larr; Back</button></div>';
+  if(!l){
+    el.innerHTML=h+'<div class="empty">That game has finished or stopped updating.</div>'; return;
+  }
+  var r=cleanRounds(l.rounds), tot=[sum(r,0),sum(r,1)];
+  h+='<div class="label"><span class="livedot"></span>Live &middot; updated '+ago(l.updated_at)+'</div>';
+  h+='<div class="teams">';
+  for(var t=0;t<2;t++){
+    var hit=tot[t]>=TARGET;
+    h+='<div class="card'+(hit?' hit':'')+'" style="color:'+(hit?colorOf(t):'')+'">'+
+       '<div class="tlabel" style="color:var(--bone)">'+esc(l.names[t])+'</div>'+
+       '<div class="total" style="color:'+signColor(tot[t],colorOf(t))+'">'+fmtSigned(tot[t])+'</div>'+
+       '<div class="cfoot"><span>'+(hit?'<span class="hitlabel">&#9873; Hit 1000</span>':(TARGET-tot[t])+' to go')+
+       '</span><span>R'+r.length+'</span></div></div>';
+  }
+  h+='</div>';
+  if(r.length){
+    h+='<div class="thead"><span>Rd</span><span style="color:var(--gold)">'+esc(l.names[0])+'</span>'+
+       '<span style="color:var(--jade)">'+esc(l.names[1])+'</span><span></span></div>';
+    var ra=0,rb=0,run=[]; r.forEach(function(x){ ra+=x[0]; rb+=x[1]; run.push([ra,rb]); });
+    for(var k=r.length-1;k>=0;k--){
+      h+='<div class="trow"><span class="rn">'+(k+1)+'</span>';
+      for(var c=0;c<2;c++) h+='<div class="cell"><span style="color:'+signColor(r[k][c])+'">'+fmtSigned(r[k][c])+
+        '<span class="run" style="color:'+signColor(run[k][c],'var(--muted)')+'">'+fmtSigned(run[k][c])+'</span></span></div>';
+      h+='<span></span></div>';
+    }
+  } else h+='<div class="empty">No rounds yet.</div>';
+  el.innerHTML=h;
+}
+
+/* ---------------- render: picker ----------------
+   Pick 4. The first two picked are Pair 1 (gold), the next two Pair 2 (jade).
+   Swap partners cycles through the three ways four people can pair up. */
+var pick=null;   // {target:'board'|<game id>, base:[ids], rot:0, adding:false, name:'', showHidden:false}
+var PAIRINGS=[[0,1,2,3],[0,2,1,3],[0,3,1,2]];
+function picked(){ if(!pick) return []; var b=pick.base;
+  if(b.length<4) return b.slice(); return PAIRINGS[pick.rot].map(function(i){return b[i];}); }
+function openPicker(target){
+  var start=[];
+  if(target==='board') start=(S.lineup||[]).slice();   // the last line-up, ready to reuse
+  else { var g=B.games[String(target)]; if(g && !g.needs) start=g.side_a.concat(g.side_b); }
+  start=start.filter(function(id){ var p=player(id); return p && !p.deleted; });
+  pick={ target:target, base:start, rot:0, adding:false, name:'', showHidden:false };
+  showView('picker');
+}
+function renderPicker(){
+  var el=$('view-picker'); if(!pick) return;
+  var ps=picked(), slot=function(i){ var id=ps[i];
+    return id ? '<div class="slot">'+esc(playerName(id))+'</div>' : '<div class="slot emptyslot">Tap a player</div>'; };
+  var h='<div class="topbar"><button class="btn" data-pk="cancel">&larr; Back</button></div>';
+  if(pick.target!=='board'){
+    var g=B.games[String(pick.target)];
+    h+='<div class="label">Players for the game on '+esc(fmtDay(g&&g.played_on))+'</div>';
+    if(g && g.needs) h+='<p class="hint" style="color:var(--muted)">It was saved as &ldquo;'+esc(g.old[0])+
+      '&rdquo; against &ldquo;'+esc(g.old[1])+'&rdquo;.</p>';
+  } else h+='<div class="label">Who’s playing</div>';
+  h+='<div class="pairs">'+
+     '<div class="card" style="border-color:var(--gold)"><div class="label" style="color:var(--gold);margin-bottom:6px">Pair 1</div>'+slot(0)+slot(1)+'</div>'+
+     '<div class="card" style="border-color:var(--jade)"><div class="label" style="color:var(--jade);margin-bottom:6px">Pair 2</div>'+slot(2)+slot(3)+'</div></div>';
+  h+='<div class="tools" style="margin:0 0 18px"><button class="btn" data-pk="swap"'+(ps.length<4?' disabled':'')+'>Swap partners</button>'+
+     '<button class="btn" data-pk="clear">Clear</button></div>';
+  h+='<div class="label">Players</div><div class="chips">';
+  var shown=livePlayers().filter(function(p){ return !p.hidden || pick.showHidden || ps.indexOf(p.id)>=0; });
+  shown.forEach(function(p){
+    var at=ps.indexOf(p.id), cls=at<0?'':(at<2?' g':' j');
+    h+='<button class="chip'+cls+(p.hidden?' hid':'')+'" data-pp="'+esc(p.id)+'"><span class="cn">'+esc(p.name)+'</span>'+
+       (at>=0?'<span class="tag" style="color:'+(at<2?'var(--gold)':'var(--jade)')+'">Pair '+(at<2?1:2)+'</span>':'')+'</button>';
+  });
+  if(!pick.adding) h+='<button class="chip new" data-pk="new">+ New player</button>';
+  h+='</div>';
+  if(pick.adding) h+=newPlayerForm('pk');
+  var nh=livePlayers().filter(function(p){return p.hidden;}).length;
+  if(nh) h+='<button class="link" data-pk="hidden">'+(pick.showHidden?'Hide hidden players':'Show '+plural(nh,'hidden player'))+'</button>';
+  h+='<button class="solidbtn" data-pk="done"'+(ps.length<4?' disabled':'')+'>'+
+     (ps.length<4?'Pick '+(4-ps.length)+' more':(pick.target==='board'?'Use these 4':'Save players'))+'</button>';
+  el.innerHTML=h;
+  if(pick.adding){ var i=el.querySelector('#newname'); if(i){ i.value=pick.name; i.focus(); } }
+}
+/* The add-a-player form, shared by the picker and People. A name matching someone
+   already there (ignoring case and spaces) asks "Did you mean ...?" first. */
+var suggest=null;   // {name, match id}
+function newPlayerForm(scope){
+  var h='<div class="addrow" style="margin-top:12px"><input id="newname" data-scope="'+scope+'" maxlength="60" '+
+        'placeholder="Name" autocomplete="off"><button data-add="'+scope+'">Add</button></div>';
+  if(suggest && suggest.scope===scope){
+    var p=player(suggest.match);
+    h+='<div class="hint">Did you mean <b>'+esc(p.name)+'</b>'+(p.hidden?' (hidden)':'')+'? &nbsp;'+
+       '<button class="link inl" data-yes="'+scope+'">Yes, that’s them</button> &middot; '+
+       '<button class="link inl" data-no="'+scope+'">No, add new</button></div>';
+  }
+  return h;
+}
+function tryAdd(scope, force){
+  var inp=$('newname'); var name=(inp?inp.value:'').trim().replace(/\s+/g,' ');
+  if(!name) return null;
+  var m=findByName(name);
+  if(m && !force){ suggest={scope:scope, match:m.id, name:name}; return 'ask'; }
+  suggest=null;
+  return createPlayer(name);
+}
+function pickToggle(id){
+  var b=picked(), at=b.indexOf(id);
+  if(at>=0) b.splice(at,1);
+  else if(b.length<4) b.push(id);
+  else { toast('Four picked — tap one to take them out'); return; }
+  pick.base=b; pick.rot=0;
+}
+function pickerDone(){
+  var ps=picked(); if(ps.length<4) return;
+  if(pick.target==='board'){
+    S.lineup=ps; save(true); livePut(false);
+    pick=null; showView('game'); return;
+  }
+  var id=String(pick.target), g=B.games[id];
+  if(g){ g.side_a=ps.slice(0,2); g.side_b=ps.slice(2,4); g.needs=false; touch('g',id,'up'); }
+  pick=null; showView('history'); toast('Players saved');
+}
+
+/* ---------------- render: history ---------------- */
 var openGame=null;
-function gameIndex(id){
-  for(var i=0;i<S.archive.length;i++) if(S.archive[i].id===id) return i;
-  return -1;
-}
-
 function renderHistory(){
   var el=$('view-history');
-  if(openGame!==null && gameIndex(openGame)<0) openGame=null;   // it was deleted
-  if(S.archive.length===0){
+  var games=liveGames();
+  if(openGame!==null && !games.some(function(g){return String(g.id)===openGame;})) openGame=null;
+  if(games.length===0){
     el.innerHTML='<div class="empty">No finished games yet.<br>Tap &ldquo;Finish &amp; log game&rdquo; when a game ends.</div>';
     return;
   }
-  var finals=S.archive.map(function(g){ return [sum(g.rounds,0),sum(g.rounds,1)]; });
-  var wins=[0,0], ties=0;
-  finals.forEach(function(f){ if(f[0]>f[1]) wins[0]++; else if(f[1]>f[0]) wins[1]++; else ties++; });
-
-  var all=[]; S.archive.forEach(function(g){ all=all.concat(g.rounds); });
-  function stat(t){
-    var v=all.map(function(r){return r[t]||0;});
-    return {
-      avg: v.length?Math.round(v.reduce(function(a,b){return a+b;},0)/v.length):0,
-      best: v.length?Math.max.apply(null,v):0,
-      avgFinal: Math.round(finals.reduce(function(a,f){return a+f[t];},0)/finals.length),
-      hit: S.archive.filter(function(g){return sum(g.rounds,t)>=TARGET;}).length
-    };
-  }
-  var s0=stat(0), s1=stat(1);
+  var finals=games.map(function(g){ return [sum(g.rounds,0),sum(g.rounds,1)]; });
   var peak=Math.max.apply(null,finals.reduce(function(a,f){return a.concat(f);},[TARGET]));
-  // The current names, not the last game's. This card counts wins across every
-  // game, so labelling it with whichever pair happened to be logged most
-  // recently was wrong the moment a team was renamed. Team one is always team
-  // one. The share image already names this card the same way.
-  var nm=S.names;
-
-  var h='<div class="record"><div class="wl">'+
-    '<span style="color:var(--gold)">'+wins[0]+'</span><span class="sep">&mdash;</span>'+
-    '<span style="color:var(--jade)">'+wins[1]+'</span></div>'+
-    '<div class="wlnames"><span style="color:var(--gold)">'+esc(nm[0])+'</span>'+
-    '<span style="color:var(--jade);text-align:right">'+esc(nm[1])+'</span></div>'+
-    (ties?'<div class="mono" style="text-align:center;margin-top:9px">'+ties+' tied</div>':'')+
-    '</div>';
-
-  function box(k,a,b){ return '<div class="stat"><div class="k">'+k+'</div><div class="v">'+
-    '<span style="color:var(--gold)">'+a+'</span><span style="color:var(--jade)">'+b+'</span></div></div>'; }
-  function solo(k,v){ return '<div class="stat"><div class="k">'+k+'</div><div class="v">'+v+'</div></div>'; }
-
-  h+='<div class="stats">'+
-     box('Avg per round',s0.avg,s1.avg)+
-     box('Best round',s0.best,s1.best)+
-     box('Avg final score',s0.avgFinal,s1.avgFinal)+
-     box('Games hit 1000',s0.hit,s1.hit)+
-     solo('Rounds per game',(all.length/S.archive.length).toFixed(1))+
-     solo('Rounds played',all.length)+
-     '</div><div class="label">Games</div>';
-
-  for(var i=S.archive.length-1;i>=0;i--){
-    var g=S.archive[i], f=finals[i];
+  var h='<div class="label">Games</div>';
+  for(var i=games.length-1;i>=0;i--){
+    var g=games[i], f=finals[i], gid=String(g.id);
     var w = f[0]===f[1] ? -1 : (f[0]>f[1] ? 0 : 1);
-    var open = openGame===g.id;
+    var open = openGame===gid;
     var nR = g.rounds.length;
     h+='<div class="game'+(open?' open':'')+'">'+
        '<div class="gtop">'+
-       '<button class="gopen" data-open="'+g.id+'" aria-expanded="'+open+'">'+
+       '<button class="gopen" data-open="'+gid+'" aria-expanded="'+open+'">'+
        '<span class="mono">Game '+(i+1)+' &middot; '+nR+(nR===1?' round':' rounds')+'</span>'+
        '<span class="gchev" aria-hidden="true">&#9662;</span></button>'+
-       '<input type="date" class="dateinput" data-gdate="'+g.id+'" value="'+
-       (g.date||'')+'" aria-label="Date of game '+(i+1)+'"></div>';
-    // The names this game was played under, not today's. A game logged as
-    // "Ankit & Gautam" stays that way after the teams are renamed. Older entries
-    // and hand-edited backups may not carry them, so fall back to the current pair.
-    var gn = g.names || S.names;
+       '<input type="date" class="dateinput" data-gdate="'+gid+'" value="'+
+       esc(g.played_on||'')+'" aria-label="Date of game '+(i+1)+'"></div>';
     for(var t=0;t<2;t++){
       h+='<div class="bar-row">'+
-         '<span class="bname" style="color:'+colorOf(t)+'">'+esc(gn[t])+'</span>'+
+         '<span class="bname" style="color:'+colorOf(t)+'">'+esc(gameLabel(g,t))+'</span>'+
          '<div class="track"><div class="bar" style="width:'+
-         ((f[t]/peak)*100)+'%;background:'+colorOf(t)+'"></div></div>'+
-         '<span class="bval" style="color:'+colorOf(t)+'">'+f[t]+
+         Math.max(0,(f[t]/peak)*100)+'%;background:'+colorOf(t)+'"></div></div>'+
+         '<span class="bval" style="color:'+colorOf(t)+'">'+fmtSigned(f[t])+
          (w===t?'<span class="win">W</span>':'')+'</span></div>';
     }
+    if(g.needs) h+='<div class="gwarn">Players not picked yet, so this game isn’t online or in Stats. '+
+      '<button class="link inl" data-editp="'+gid+'">Who played?</button></div>';
+    if(B.rejected[gid]) h+='<div class="gwarn">Not saved online: '+esc(whyText(B.rejected[gid]))+
+      '. <button class="link inl" data-editp="'+gid+'">Fix players</button></div>';
 
-    // Expanded: the same round table This game uses, editable the same way, then
-    // the two actions. Delete lives in here as a named button rather than the
-    // dim X it used to be, so it is unmistakable and one step away from a list tap.
     if(open){
       var gra=0, grb=0, grun=[];
       for(var q=0;q<nR;q++){ gra+=g.rounds[q][0]; grb+=g.rounds[q][1]; grun.push([gra,grb]); }
@@ -602,43 +1242,248 @@ function renderHistory(){
         h+='<div class="empty" style="padding:16px 8px">Every round of this game has been removed.</div>';
       } else {
         h+='<div class="thead"><span>Rd</span>'+
-           '<span style="color:var(--gold)">'+esc(gn[0])+'</span>'+
-           '<span style="color:var(--jade)">'+esc(gn[1])+'</span><span></span></div>';
+           '<span style="color:var(--gold)">'+esc(gameLabel(g,0))+'</span>'+
+           '<span style="color:var(--jade)">'+esc(gameLabel(g,1))+'</span><span></span></div>';
         for(var k2=nR-1;k2>=0;k2--){
           h+='<div class="trow"><span class="rn">'+(k2+1)+'</span>';
           for(var c2=0;c2<2;c2++){
-            h+='<div class="cell"><span class="score" data-gid="'+g.id+'" data-r="'+k2+'" data-t="'+c2+'" '+
+            h+='<div class="cell"><span class="score" data-gid="'+gid+'" data-r="'+k2+'" data-t="'+c2+'" '+
                'style="color:'+signColor(g.rounds[k2][c2])+'">'+fmtSigned(g.rounds[k2][c2])+
                '<span class="run" style="color:'+signColor(grun[k2][c2],'var(--muted)')+'">'+
                fmtSigned(grun[k2][c2])+'</span></span></div>';
           }
-          h+='<button class="x" data-gdel="'+g.id+'" data-r="'+k2+
+          h+='<button class="x" data-gdel="'+gid+'" data-r="'+k2+
              '" aria-label="Remove round '+(k2+1)+'">&times;</button></div>';
         }
       }
       h+='<div class="gactions">'+
-         '<button class="btn" data-reopen="'+g.id+'">Reopen game</button>'+
-         '<button class="btn warn" data-delgame="'+g.id+'">Delete game</button>'+
+         '<button class="btn" data-editp="'+gid+'">Edit players</button>'+
+         '<button class="btn" data-reopen="'+gid+'">Reopen game</button>'+
+         '<button class="btn warn" data-delgame="'+gid+'">Delete game</button>'+
          '</div></div>';
     }
     h+='</div>';
   }
   el.innerHTML=h;
 }
+function whyText(w){
+  return w==='same_player_twice' ? 'one person is on both sides'
+       : w==='unknown_player' ? 'a player is missing online'
+       : w==='bad_rounds' ? 'the rounds look wrong' : 'it needs four players';
+}
 
+/* ---------------- stats ----------------
+   Worked out from the logged games every time (one family: hundreds of games). A game is
+   won by the side with the higher final total; equal totals are a tie, which counts as a
+   game but as neither a win nor a loss, so win % = wins / (wins + losses). */
+function computeStats(){
+  var games=liveGames().filter(function(g){return !g.needs;});
+  var P={}, PAIR={}, VS={}, TOG={};
+  function pp(id){ return P[id]||(P[id]={id:id,games:0,wins:0,losses:0,finalSum:0,best:null,minus:0,results:[]}); }
+  function pairKey(ids){ return ids.slice().sort().join('|'); }
+  games.forEach(function(g){
+    var sides=[g.side_a,g.side_b], fin=[sum(g.rounds,0),sum(g.rounds,1)];
+    var res = fin[0]===fin[1] ? [0,0] : (fin[0]>fin[1] ? [1,-1] : [-1,1]);
+    for(var t=0;t<2;t++){
+      sides[t].forEach(function(id){
+        var s=pp(id); s.games++; if(res[t]>0) s.wins++; if(res[t]<0) s.losses++;
+        s.finalSum+=fin[t]; s.results.push(res[t]);
+        g.rounds.forEach(function(r){ if(s.best===null||r[t]>s.best) s.best=r[t]; if(r[t]<0) s.minus++; });
+      });
+      var pk=pairKey(sides[t]), pr=PAIR[pk]||(PAIR[pk]={ids:sides[t].slice().sort(),games:0,wins:0,losses:0});
+      pr.games++; if(res[t]>0) pr.wins++; if(res[t]<0) pr.losses++;
+      // together: each player's record with their partner
+      [[0,1],[1,0]].forEach(function(o){
+        var me=sides[t][o[0]], mate=sides[t][o[1]], key=me+'>'+mate;
+        var tg=TOG[key]||(TOG[key]={me:me,mate:mate,games:0,wins:0,losses:0});
+        tg.games++; if(res[t]>0) tg.wins++; if(res[t]<0) tg.losses++;
+      });
+    }
+    var ka=pairKey(sides[0]), kb=pairKey(sides[1]);
+    var first = ka<kb ? 0 : 1, key=[ka,kb].sort().join(' v ');
+    var v=VS[key]||(VS[key]={a:sides[first].slice().sort(),b:sides[1-first].slice().sort(),aw:0,bw:0,ties:0,games:0});
+    v.games++;
+    if(res[first]>0) v.aw++; else if(res[first]<0) v.bw++; else v.ties++;
+  });
+  function pct(w,l){ return (w+l) ? Math.round(100*w/(w+l)) : null; }
+  var players=Object.keys(P).filter(function(id){ var p=player(id); return p && !p.deleted; }).map(function(id){
+    var s=P[id], streak='';
+    for(var i=s.results.length-1, n=0, kind=0; i>=0; i--){
+      var r=s.results[i]; if(r===0) continue;
+      if(!kind){ kind=r; n=1; } else if(r===kind) n++; else break;
+      streak=(kind>0?'W':'L')+n;
+    }
+    var bestP=null;
+    Object.keys(TOG).forEach(function(k){ var tg=TOG[k];
+      if(tg.me!==id || tg.games<3) return;
+      var p=pct(tg.wins,tg.losses); if(p===null) return;
+      if(!bestP || p>bestP.pct || (p===bestP.pct && tg.games>bestP.games)) bestP={id:tg.mate,pct:p,games:tg.games,wins:tg.wins};
+    });
+    return { id:id, games:s.games, wins:s.wins, pct:pct(s.wins,s.losses),
+      avg: Math.round(s.finalSum/s.games), best:s.best===null?0:s.best, minus:s.minus,
+      streak:streak||'–', bestPartner:bestP };
+  }).sort(function(a,b){ return b.games-a.games || (b.pct||0)-(a.pct||0); });
+  var pairs=Object.keys(PAIR).map(function(k){ var p=PAIR[k]; p.pct=pct(p.wins,p.losses); return p; })
+    .sort(function(a,b){ return b.games-a.games || (b.pct||0)-(a.pct||0); });
+  var vs=Object.keys(VS).map(function(k){return VS[k];}).sort(function(a,b){return b.games-a.games;});
+  return {players:players, pairs:pairs, vs:vs, games:games.length};
+}
+function renderStats(){
+  var el=$('view-stats'), st=computeStats();
+  if(!st.games){ el.innerHTML='<div class="empty">Stats appear once a game with four players is logged.</div>'; return; }
+  var h='<div class="label">Players</div>';
+  st.players.forEach(function(p){
+    h+='<div class="pcard"><div class="pctop"><span class="nm">'+esc(playerName(p.id))+'</span>'+
+       '<span class="pct">'+(p.pct===null?'–':p.pct+'%')+'</span></div><div class="kv">'+
+       kv('Games',p.games)+kv('Wins',p.wins)+kv('Streak',p.streak)+
+       kv('Avg final',p.avg.toLocaleString())+kv('Best round',fmtSigned(p.best))+
+       kv('Minus rds','<span style="color:'+(p.minus?'var(--flag)':'inherit')+'">'+p.minus+'</span>')+'</div>'+
+       '<div class="bp">Best partner: '+(p.bestPartner
+         ? '<b>'+esc(playerName(p.bestPartner.id))+'</b> &middot; '+p.bestPartner.wins+' of '+p.bestPartner.games+' won ('+p.bestPartner.pct+'%)'
+         : 'not yet &middot; needs 3 games with someone')+'</div></div>';
+  });
+  h+='<div class="label" style="margin-top:20px">Pairs</div>';
+  st.pairs.forEach(function(p){
+    h+='<div class="pair"><span class="nm">'+esc(pairLabel(p.ids))+'</span><span class="n">'+
+       p.wins+' of '+p.games+(p.pct===null?'':' &middot; '+p.pct+'%')+'</span>'+
+       '<div class="trk"><div style="width:'+(p.pct||0)+'%"></div></div></div>';
+  });
+  h+='<div class="label" style="margin-top:20px">Pair against pair</div>';
+  st.vs.forEach(function(v){
+    h+='<div class="h2h"><div class="row"><span style="color:var(--gold)">'+esc(pairLabel(v.a))+'</span>'+
+       '<span class="sc">'+v.aw+'&ndash;'+v.bw+'</span></div>'+
+       '<div class="row" style="margin-top:4px"><span style="color:var(--jade)">'+esc(pairLabel(v.b))+'</span>'+
+       '<span class="mono">'+plural(v.games,'game')+(v.ties?' &middot; '+v.ties+' tied':'')+'</span></div></div>';
+  });
+  el.innerHTML=h;
+}
+function kv(k,v){ return '<div><div class="k">'+k+'</div><div class="v">'+v+'</div></div>'; }
+
+/* ---------------- people ---------------- */
+var openPerson=null, renaming=null, merging=null, peopleAdding=false;
+function renderPeople(){
+  var el=$('view-people'), all=livePlayers();
+  var shownList=all.filter(function(p){return !p.hidden;}), hid=all.filter(function(p){return p.hidden;});
+  var h='<div class="rowlabel" style="margin-bottom:12px"><span class="label" style="margin:0">People</span>'+
+        '<span class="mono">'+plural(all.length,'player')+'</span></div>';
+  h+=newPlayerForm('pe');
+  if(!all.length) h+='<div class="empty">No players yet. Add the family above, or from &ldquo;Pick 4 players&rdquo;.</div>';
+  function row(p){
+    var n=gamesOf(p.id), open=openPerson===p.id;
+    var s='<button class="prow" data-person="'+esc(p.id)+'"'+(open?' style="border-bottom:0"':'')+'><span class="nm"'+
+      (p.hidden?' style="color:var(--muted)"':'')+'>'+esc(p.name)+(open?' &#9652;':' &#9662;')+'</span>'+
+      '<span class="ct">'+plural(n,'game')+'</span></button>';
+    if(!open) return s;
+    s+='<div class="pacts">';
+    if(renaming===p.id){
+      s+='<input class="wide" id="renamein" maxlength="60" value="'+esc(p.name)+'" aria-label="New name">'+
+         '<button class="btn solid" data-ren-save="'+esc(p.id)+'">Save name</button><button class="btn" data-ren-cancel="1">Cancel</button>';
+    } else if(merging===p.id){
+      var others=all.filter(function(o){return o.id!==p.id;});
+      s+='<select class="wide" id="mergeto" aria-label="Merge into"><option value="">Merge '+esc(p.name)+' into…</option>'+
+         others.map(function(o){return '<option value="'+esc(o.id)+'">'+esc(o.name)+'</option>';}).join('')+'</select>'+
+         '<button class="btn warn" data-merge-go="'+esc(p.id)+'">Merge</button><button class="btn" data-merge-cancel="1">Cancel</button>';
+    } else {
+      s+='<button class="btn" data-rename="'+esc(p.id)+'">Rename</button>'+
+         '<button class="btn" data-hide="'+esc(p.id)+'">'+(p.hidden?'Show':'Hide')+'</button>'+
+         '<button class="btn" data-merge="'+esc(p.id)+'">Merge into…</button>'+
+         '<button class="btn warn" data-delp="'+esc(p.id)+'">Delete</button>';
+    }
+    return s+'</div>';
+  }
+  shownList.forEach(function(p){ h+=row(p); });
+  if(hid.length){ h+='<div class="label" style="margin-top:22px">Hidden</div>'; hid.forEach(function(p){ h+=row(p); }); }
+  el.innerHTML=h;
+  var ri=$('renamein'); if(ri){ ri.focus(); }
+}
+function deletePlayer(id){
+  var p=player(id); if(!p) return;
+  p.deleted=true; p.name=''; p.hidden=false;
+  if(S.lineup && S.lineup.indexOf(id)>=0 && S.rounds.length===0){ S.lineup=null; save(false); }
+  touch('p',id,'up'); openPerson=null;
+}
+/* Merge X into Y: every game of X becomes Y's, then X is removed. Refused when both
+   played in the same game, since that game would have one person twice. */
+function mergePlayer(from, into){
+  if(from===into) return;
+  var clash=liveGames().some(function(g){ if(g.needs) return false; var all=g.side_a.concat(g.side_b);
+    return all.indexOf(from)>=0 && all.indexOf(into)>=0; });
+  if(clash){ toast('Can’t merge: they played in the same game'); return; }
+  Object.keys(B.games).forEach(function(k){ var g=B.games[k]; if(g.needs||g.deleted) return;
+    var a=g.side_a.map(function(x){return x===from?into:x;}), b=g.side_b.map(function(x){return x===from?into:x;});
+    if(a.join()!==g.side_a.join()||b.join()!==g.side_b.join()){ g.side_a=a; g.side_b=b; touchQuiet('g',k,'up'); }
+  });
+  if(S.lineup) S.lineup=S.lineup.map(function(x){return x===from?into:x;});
+  var p=player(from); p.deleted=true; p.name=''; p.merged_into=into;
+  B.merges.push({from:from, into:into});
+  saveBook(); save(false); openPerson=null; merging=null;
+  clearTimeout(kickT); kickT=setTimeout(sync,400);
+  toast('Merged');
+}
+
+/* ---------------- backup ---------------- */
+function backupData(){
+  var players=Object.keys(B.players).map(function(k){ var p=B.players[k];
+    return {id:p.id,name:p.name,hidden:p.hidden,deleted:p.deleted}; });
+  var games=Object.keys(B.games).map(function(k){ var g=B.games[k], o=gOut(g);
+    if(g.needs){ o.needs=true; o.old=g.old; } return o; });
+  return { app:'bukhara', version:2, saved:new Date().toISOString(), players:players, games:games,
+           board:{ rounds:S.rounds, lineup:S.lineup, date:S.date, gameId:S.gameId } };
+}
+/* Loading a file only ADDS games and players this phone and the online book do not have.
+   An old-style file (before players) goes through the same carry-over as old games. */
+function loadData(d, label){
+  if(!d || typeof d!=='object'){ toast('That backup doesn’t look right'); return false; }
+  pushSnap();
+  var addedG=0, addedP=0;
+  if(d.version===2 && Array.isArray(d.players) && Array.isArray(d.games)){
+    d.players.forEach(function(p){ if(!p||!p.id||B.players[p.id]) return;
+      B.players[p.id]={id:String(p.id),name:String(p.name||'').slice(0,60),hidden:!!p.hidden,deleted:!!p.deleted,merged_into:null};
+      touch('p',p.id,'add'); addedP++; });
+    d.games.forEach(function(g){ if(!g||!isFinite(Number(g.id))) return; var id=String(Number(g.id)); if(B.games[id]) return;
+      var needs=!!g.needs || !Array.isArray(g.side_a) || !Array.isArray(g.side_b) || g.side_a.length!==2 || g.side_b.length!==2;
+      B.games[id]={ id:Number(g.id), played_on:/^\d{4}-\d{2}-\d{2}$/.test(g.played_on||'')?g.played_on:todayISO(),
+        side_a:needs?null:g.side_a.map(String), side_b:needs?null:g.side_b.map(String), rounds:cleanRounds(g.rounds),
+        ended_at:g.ended_at||null, deleted:!!g.deleted, needs:needs, old:g.old||['?','?'] };
+      touch('g',id,'add'); addedG++; });
+  } else if(Array.isArray(d.rounds) || Array.isArray(d.archive)){
+    var before=Object.keys(B.players).length;
+    addedG=carryOver(d.archive||[], d.names).added;
+    addedP=Object.keys(B.players).length-before;
+  } else { toast('That backup doesn’t look right'); return false; }
+  saveBook(); renderAll();
+  toast((label||'Loaded')+': '+plural(addedG,'new game')+', '+plural(addedP,'new player'));
+  return true;
+}
+function download(){
+  var name='bukhara-backup-'+new Date().toISOString().slice(0,10)+'.json';
+  var blob=new Blob([JSON.stringify(backupData(),null,2)],{type:'application/json'});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement('a');
+  a.href=url; a.download=name; document.body.appendChild(a); a.click();
+  document.body.removeChild(a);
+  setTimeout(function(){URL.revokeObjectURL(url);},2000);
+  S.lastExport=Date.now(); save(false); renderBackup();
+  toast('Backup file saved');
+}
 function renderBackup(){
-  $('exporttext').value=JSON.stringify(S);
-  $('lastexport').textContent = S.lastExport
-    ? 'Last file backup: '+fmtWhen(S.lastExport)
-    : 'No file backup yet.';
+  $('exporttext').value=JSON.stringify(backupData());
+  $('lastexport').textContent = S.lastExport ? 'Last file backup: '+fmtWhen(S.lastExport) : 'No file backup yet.';
+  $('onlinetext').textContent = code()
+    ? 'On. Games logged here are saved online and show on every phone with the family code.'
+    : 'Off on this phone. Type the family code once to save games online.';
+  $('codeagain').textContent = code() ? 'Forget the code on this phone' : 'Type the family code';
+  var pend=Object.keys(B.dirty).length+B.merges.length;
+  $('cleartext').textContent = 'Empties this phone and forgets the family code. Games saved online are not '+
+    'touched: they come back when the code is typed again.'+
+    (pend ? ' ⚠ '+plural(pend,'change')+' on this phone '+(pend===1?'is':'are')+' not online yet and would be lost.' : '');
   var list=snaps(), h='';
   if(list.length===0){ h='<div class="mono" style="padding:10px 0">No restore points yet.</div>'; }
   for(var i=0;i<list.length;i++){
     var d; try{ d=JSON.parse(list[i].d); }catch(e){ continue; }
-    var ta=sum(d.rounds,0), tb=sum(d.rounds,1);
-    h+='<div class="snap"><div><div class="sum">'+ta+' &ndash; '+tb+
-       '<span class="meta"> &middot; R'+d.rounds.length+' &middot; '+
-       (d.archive?d.archive.length:0)+' logged</span></div>'+
+    var r=cleanRounds(d.rounds);
+    h+='<div class="snap"><div><div class="sum">'+fmtSigned(sum(r,0))+' &ndash; '+fmtSigned(sum(r,1))+
+       '<span class="meta"> &middot; R'+r.length+'</span></div>'+
        '<div class="meta">'+fmtWhen(list[i].t)+'</div></div>'+
        '<button data-snap="'+i+'">Restore</button></div>';
   }
@@ -647,50 +1492,38 @@ function renderBackup(){
 
 function renderAll(){
   renderGame();
-  if(!$('view-history').classList.contains('hidden')) renderHistory();
-  if(!$('view-backup').classList.contains('hidden')) renderBackup();
+  ['history','stats','people','backup','picker','watch'].forEach(function(v){
+    if(!$('view-'+v).classList.contains('hidden')) RENDER[v]();
+  });
 }
+var RENDER={ game:renderGame, history:renderHistory, stats:renderStats, people:renderPeople,
+             backup:renderBackup, picker:renderPicker, watch:renderWatch };
 
-/* ---------------- actions ---------------- */
+/* ---------------- actions on the board ---------------- */
 function addRound(){
   var a=$('in0').value.trim(), b=$('in1').value.trim();
   if(a===''&&b==='') return;
   var na=a===''?0:parseInt(a,10), nb=b===''?0:parseInt(b,10);
   if(isNaN(na)||isNaN(nb)) return;
+  if(!S.gameId) S.gameId=newGid();
   S.rounds.push([Math.abs(na)*sign[0], Math.abs(nb)*sign[1]]);
   $('in0').value=''; $('in1').value='';
   resetSigns();
   $('add').disabled=true;
-  save(true); renderGame(); $('in0').focus();
+  save(true); renderGame(); livePut(false); $('in0').focus();
 }
 
 function finishGame(){
   if(S.rounds.length===0) return;
-  S.archive.push({ id:Date.now(), date:S.date, endedAt:new Date().toISOString(),
-                   names:S.names.slice(), rounds:S.rounds });
-  S.rounds=[]; S.acked=[false,false]; S.date=todayISO();
+  if(!S.lineup){ toast('Pick the 4 players first'); openPicker('board'); return; }
+  var id=S.gameId || newGid(), sid=String(id);
+  B.games[sid]={ id:id, played_on:S.date, side_a:sideIds(S.lineup,0), side_b:sideIds(S.lineup,1),
+                 rounds:S.rounds, ended_at:new Date().toISOString(), deleted:false, needs:false };
+  livePut(true);
+  S.rounds=[]; S.acked=[false,false]; S.date=todayISO(); S.gameId=null;   // line-up stays for the next game
+  touch('g',sid,'up');
   save(true); renderAll(); showView('history');
   toast('Game logged');
-}
-
-function applyState(d,label){
-  var clean=sane(d);
-  if(!clean){ toast('That backup doesn\u2019t look right'); return false; }
-  pushSnap();
-  S=clean; save(true); renderAll(); toast(label||'Restored');
-  return true;
-}
-
-function download(){
-  var name='bukhara-backup-'+new Date().toISOString().slice(0,10)+'.json';
-  var blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
-  var url=URL.createObjectURL(blob);
-  var a=document.createElement('a');
-  a.href=url; a.download=name; document.body.appendChild(a); a.click();
-  document.body.removeChild(a);
-  setTimeout(function(){URL.revokeObjectURL(url);},2000);
-  S.lastExport=Date.now(); save(false); renderBackup();
-  toast('Backup file saved');
 }
 
 /* ---------------- share image ---------------- */
@@ -702,24 +1535,36 @@ function rr(x,c,y,w,h,r){
   x.moveTo(c+r,y); x.arcTo(c+w,y,c+w,y+h,r); x.arcTo(c+w,y+h,c,y+h,r);
   x.arcTo(c,y+h,c,y,r); x.arcTo(c,y,c+w,y,r); x.closePath();
 }
+/* This pairing's record against this opposing pairing, from logged games. */
+function seriesRecord(){
+  if(!S.lineup) return null;
+  var ka=sideIds(S.lineup,0).slice().sort().join('|'), kb=sideIds(S.lineup,1).slice().sort().join('|');
+  var wins=[0,0], ties=0, n=0;
+  liveGames().forEach(function(g){ if(g.needs) return;
+    var a=g.side_a.slice().sort().join('|'), b=g.side_b.slice().sort().join('|'), f=[sum(g.rounds,0),sum(g.rounds,1)];
+    var flip = a===kb && b===ka; if(!(a===ka&&b===kb) && !flip) return;
+    n++; var x=flip?[f[1],f[0]]:f;
+    if(x[0]>x[1]) wins[0]++; else if(x[1]>x[0]) wins[1]++; else ties++;
+  });
+  return n ? {wins:wins, ties:ties, n:n} : null;
+}
 
 function drawCard(){
   var W=1080, P=64, GAP=28;
-  var rounds=S.rounds, arch=S.archive;
+  var rounds=S.rounds;
+  var names=[boardLabel(0)||'Pair 1', boardLabel(1)||'Pair 2'];
   var totals=[sum(rounds,0),sum(rounds,1)];
   var first=[hitRound(rounds,0),hitRound(rounds,1)];
   var hits=[ totals[0]>=TARGET?first[0]:null, totals[1]>=TARGET?first[1]:null ];
   var cw=(W-P*2-GAP)/2;
+  var ser=seriesRecord();
 
-  // running totals
   var ra=0,rb=0,run=[];
   for(var j=0;j<rounds.length;j++){ ra+=rounds[j][0]; rb+=rounds[j][1]; run.push([ra,rb]); }
 
   // ---- layout pass ----
-  // The poster is about the game just played: the two cards, how it swung, and
-  // every round. The only thing carried over from the series is the win record,
-  // one line of context. The four stat boxes and the last-six-games list used to
-  // sit here and made the picture roughly twice as tall as the game deserved.
+  // The poster is about the game just played: the two cards, how it swung, and every
+  // round. The one carry-over is this pairing's record against this opposing pairing.
   var y=150;
   var teamY=y; y+=280+52;
   var chartY=null, chartH=300;
@@ -727,7 +1572,7 @@ function drawCard(){
   var tableY=null, tableH=0;
   if(rounds.length){ tableY=y; tableH=48+rounds.length*84; y+=tableH+52; }
   var serY=null, serH=0;
-  if(arch.length){ serY=y; serH=40+120; y+=serH+40; }
+  if(ser){ serY=y; serH=40+120; y+=serH+40; }
   var H=y+80;
 
   var cv=document.createElement('canvas');
@@ -740,21 +1585,14 @@ function drawCard(){
 
   function fit(str,max,font){ x.font=font; var t=str;
     while(x.measureText(t).width>max && t.length>3) t=t.slice(0,-2);
-    return t===str?t:t+'\u2026'; }
-  function dateLabel(iso){
-    if(!iso) return '';
-    var d=new Date(iso+'T00:00:00');
-    return isNaN(d) ? iso : d.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
-  }
+    return t===str?t:t+'…'; }
 
-  // ---- header ----
   x.fillStyle=C.bone; x.font="800 44px "+SANS;
   var title='BUKHARA', tx=P;
   for(var i=0;i<title.length;i++){ x.fillText(title[i],tx,96); tx+=x.measureText(title[i]).width+11; }
   x.fillStyle=C.muted; x.font="500 26px "+MONO; x.textAlign='right';
-  x.fillText(dateLabel(S.date),W-P,96); x.textAlign='left';
+  x.fillText(fmtDay(S.date),W-P,96); x.textAlign='left';
 
-  // ---- team cards ----
   var scale=Math.max(TARGET*1.12, Math.max(totals[0],totals[1])*1.08);
   for(var t=0;t<2;t++){
     var cx=P+t*(cw+GAP), col=t===0?C.gold:C.jade;
@@ -762,7 +1600,7 @@ function drawCard(){
     x.strokeStyle=hits[t]!==null?col:C.line; x.lineWidth=hits[t]!==null?3:2;
     rr(x,cx,teamY,cw,280,26); x.stroke();
 
-    x.fillStyle=C.bone; x.fillText(fit(S.names[t],cw-64,"600 27px "+SANS),cx+32,teamY+56);
+    x.fillStyle=C.bone; x.fillText(fit(names[t],cw-64,"600 27px "+SANS),cx+32,teamY+56);
     x.fillStyle=totals[t]<0?C.flag:col; x.font="600 88px "+MONO;
     x.fillText(fmtSigned(totals[t]),cx+32,teamY+156);
 
@@ -770,33 +1608,27 @@ function drawCard(){
     x.fillStyle=C.surface2; rr(x,cx+32,ry,rw,9,5); x.fill();
     var fw=Math.max(0,Math.min(1,totals[t]/scale))*rw;
     if(fw>0){ x.fillStyle=col; rr(x,cx+32,ry,fw,9,5); x.fill(); }
-    // Same fix as the rail on screen: C.line is 1.29:1 against the track, so the
-    // marker was invisible until it stopped mattering.
     x.fillStyle=hits[t]!==null?C.flag:C.dim;
     x.fillRect(cx+32+(TARGET/scale)*rw,ry-7,4,23);
 
     x.font="500 22px "+MONO;
-    if(hits[t]!==null){ x.fillStyle=C.flag; x.fillText('\u2691 HIT 1000',cx+32,teamY+248); }
+    if(hits[t]!==null){ x.fillStyle=C.flag; x.fillText('⚑ HIT 1000',cx+32,teamY+248); }
     else { x.fillStyle=C.muted; x.fillText((TARGET-totals[t])+' TO GO',cx+32,teamY+248); }
     x.fillStyle=C.muted; x.textAlign='right'; x.fillText('1000',cx+cw-32,teamY+248); x.textAlign='left';
   }
 
-  // ---- running total chart ----
   if(chartY!==null){
     var cW=W-P*2;
     x.fillStyle=C.surface; rr(x,P,chartY,cW,chartH,20); x.fill();
     x.strokeStyle=C.line; x.lineWidth=2; rr(x,P,chartY,cW,chartH,20); x.stroke();
     x.fillStyle=C.muted; x.font="500 20px "+MONO;
     x.fillText('RUNNING TOTALS',P+28,chartY+40);
-
     var px=P+28, pw=cW-56, py=chartY+64, ph=chartH-110;
     var vals=[]; run.forEach(function(r){ vals.push(r[0],r[1]); });
     var hi=Math.max(TARGET,Math.max.apply(null,vals))*1.05;
     var lo=Math.min(0,Math.min.apply(null,vals));
     var yOf=function(v){ return py+ph-((v-lo)/(hi-lo))*ph; };
     var xOf=function(i){ return run.length<2?px+pw/2:px+(i/(run.length-1))*pw; };
-
-    // 1000 line
     x.strokeStyle='rgba(232,115,74,.55)'; x.lineWidth=2; x.setLineDash([9,9]);
     x.beginPath(); x.moveTo(px,yOf(TARGET)); x.lineTo(px+pw,yOf(TARGET)); x.stroke();
     x.setLineDash([]);
@@ -806,7 +1638,6 @@ function drawCard(){
       x.strokeStyle=C.line; x.lineWidth=1.5;
       x.beginPath(); x.moveTo(px,yOf(0)); x.lineTo(px+pw,yOf(0)); x.stroke();
     }
-
     for(var t2=0;t2<2;t2++){
       x.strokeStyle=t2===0?C.gold:C.jade; x.lineWidth=5;
       x.lineJoin='round'; x.lineCap='round';
@@ -826,13 +1657,12 @@ function drawCard(){
     x.textAlign='right'; x.fillText('R'+run.length,px+pw,chartY+chartH-22); x.textAlign='left';
   }
 
-  // ---- rounds table ----
   if(tableY!==null){
     var colX=[P+cw*0.95,W-P];
     x.font="500 21px "+MONO; x.fillStyle=C.muted; x.fillText('RD',P,tableY);
     for(var c2=0;c2<2;c2++){
       x.textAlign='right'; x.fillStyle=c2===0?C.gold:C.jade;
-      x.fillText(fit(S.names[c2].toUpperCase(),cw-40,"500 21px "+MONO),colX[c2],tableY);
+      x.fillText(fit(names[c2].toUpperCase(),cw-40,"500 21px "+MONO),colX[c2],tableY);
     }
     x.textAlign='left';
     x.strokeStyle=C.line; x.lineWidth=2;
@@ -853,30 +1683,24 @@ function drawCard(){
     }
   }
 
-  // ---- series record ----
   if(serY!==null){
-    var finals=arch.map(function(g){ return [sum(g.rounds,0),sum(g.rounds,1)]; });
-    var wins=[0,0], ties=0;
-    finals.forEach(function(f){ if(f[0]>f[1]) wins[0]++; else if(f[1]>f[0]) wins[1]++; else ties++; });
     var yy2=serY;
-
     // Draws go in the label. Without them a 2-2 record across five games reads
     // as though a game went missing.
     x.fillStyle=C.muted; x.font="500 20px "+MONO;
-    x.fillText('SERIES \u00b7 '+arch.length+' GAME'+(arch.length===1?'':'S')+
-               (ties?' \u00b7 '+ties+' TIED':''),P,yy2+20);
+    x.fillText('THESE PAIRS · '+ser.n+' GAME'+(ser.n===1?'':'S')+
+               (ser.ties?' · '+ser.ties+' TIED':''),P,yy2+20);
     yy2+=40;
-
     x.fillStyle=C.surface; rr(x,P,yy2,W-P*2,120,20); x.fill();
     x.strokeStyle=C.line; x.lineWidth=2; rr(x,P,yy2,W-P*2,120,20); x.stroke();
     x.textAlign='center'; x.font="600 62px "+MONO;
-    x.fillStyle=C.gold; x.fillText(String(wins[0]),W/2-70,yy2+78);
-    x.fillStyle=C.line; x.font="600 40px "+MONO; x.fillText('\u2014',W/2,yy2+72);
-    x.fillStyle=C.jade; x.font="600 62px "+MONO; x.fillText(String(wins[1]),W/2+70,yy2+78);
+    x.fillStyle=C.gold; x.fillText(String(ser.wins[0]),W/2-70,yy2+78);
+    x.fillStyle=C.line; x.font="600 40px "+MONO; x.fillText('—',W/2,yy2+72);
+    x.fillStyle=C.jade; x.font="600 62px "+MONO; x.fillText(String(ser.wins[1]),W/2+70,yy2+78);
     x.textAlign='left'; x.font="500 22px "+SANS; x.fillStyle=C.gold;
-    x.fillText(fit(S.names[0],300,"500 22px "+SANS),P+28,yy2+72);
+    x.fillText(fit(names[0],300,"500 22px "+SANS),P+28,yy2+72);
     x.textAlign='right'; x.fillStyle=C.jade;
-    x.fillText(fit(S.names[1],300,"500 22px "+SANS),W-P-28,yy2+72);
+    x.fillText(fit(names[1],300,"500 22px "+SANS),W-P-28,yy2+72);
     x.textAlign='left';
   }
 
@@ -888,9 +1712,9 @@ function drawCard(){
 function shareCard(){
   var go=function(){
     var cv;
-    try { cv=drawCard(); } catch(e){ toast('Couldn\u2019t draw the image'); return; }
+    try { cv=drawCard(); } catch(e){ toast('Couldn’t draw the image'); return; }
     cv.toBlob(function(blob){
-      if(!blob){ toast('Couldn\u2019t make the image'); return; }
+      if(!blob){ toast('Couldn’t make the image'); return; }
       var name='bukhara-'+new Date().toISOString().slice(0,10)+'.png';
       var file=null;
       try { file=new File([blob],name,{type:'image/png'}); } catch(e){}
@@ -910,15 +1734,24 @@ function shareCard(){
   else go();
 }
 
+/* ---------------- views ---------------- */
+var TABVIEW={ game:'game', picker:'game', watch:'game', history:'history', stats:'stats', people:'people', backup:'backup' };
+var current='game';
 function showView(v){
-  ['game','history','backup'].forEach(function(x){
+  current=v;
+  ['game','picker','watch','history','stats','people','backup'].forEach(function(x){
     $('view-'+x).classList.toggle('hidden', x!==v);
   });
   document.querySelectorAll('.tab').forEach(function(t){
-    t.setAttribute('aria-selected', String(t.dataset.view===v));
+    t.setAttribute('aria-selected', String(t.dataset.view===TABVIEW[v]));
   });
-  if(v==='history') renderHistory();
-  if(v==='backup') renderBackup();
+  if(v!=='watch' && watching){ watching=null; liveLoop(); }
+  if(v!=='people'){ openPerson=null; renaming=null; merging=null; }
+  if(v!=='picker') pick=null;
+  suggest=null;
+  disarm();
+  RENDER[v]();
+  window.scrollTo(0,0);
 }
 
 /* ---------------- events ---------------- */
@@ -927,9 +1760,6 @@ document.querySelectorAll('.tab').forEach(function(t){
 });
 
 [0,1].forEach(function(t){
-  $('name'+t).addEventListener('input',function(){
-    S.names[t]=this.value; $('flabel'+t).textContent=this.value; save(false);
-  });
   $('in'+t).addEventListener('input',function(){
     paintEntry(t);
     $('add').disabled = $('in0').value.trim()==='' && $('in1').value.trim()==='';
@@ -937,7 +1767,7 @@ document.querySelectorAll('.tab').forEach(function(t){
   $('sign'+t).addEventListener('click',function(){
     sign[t] = sign[t]===1 ? -1 : 1;
     this.dataset.sign=String(sign[t]);
-    this.textContent = sign[t]===1 ? '+' : '\u2212';
+    this.textContent = sign[t]===1 ? '+' : '−';
     paintEntry(t); $('in'+t).focus();
   });
   $('in'+t).addEventListener('keydown',function(e){ if(e.key==='Enter') addRound(); });
@@ -956,17 +1786,31 @@ function resetSigns(){
 }
 
 $('add').addEventListener('click',addRound);
+$('players').addEventListener('click',function(){ openPicker('board'); });
 $('gamedate').addEventListener('change',function(){
-  if(this.value){ S.date=this.value; save(false); }
+  if(this.value){ S.date=this.value; save(false); livePut(false); }
 });
-
 $('bannerack').addEventListener('click',function(){
   S.acked[Number(this.dataset.team)]=true; save(false); renderGame();
 });
 
+$('codecard').addEventListener('click',function(e){
+  if(e.target.closest('#codesave')) submitCode();
+  if(e.target.closest('#codelater')){ S.codeLater=true; save(false); renderGame(); }
+});
+$('codecard').addEventListener('keydown',function(e){ if(e.key==='Enter' && e.target.id==='codein') submitCode(); });
+$('notes').addEventListener('click',function(e){
+  if(e.target.closest('[data-go="needs"]')){ showView('history'); return; }
+  var w=e.target.closest('[data-watch]');
+  if(w){ watching=w.dataset.watch; showView('watch'); liveLoop(); }
+});
+$('view-watch').addEventListener('click',function(e){
+  if(e.target.closest('[data-back]')) showView('game');
+});
+
 $('rounds').addEventListener('click',function(e){
   var del=e.target.closest('[data-del]');
-  if(del){ S.rounds.splice(Number(del.dataset.del),1); save(true); renderGame(); return; }
+  if(del){ S.rounds.splice(Number(del.dataset.del),1); save(true); renderGame(); livePut(false); return; }
   var sc=e.target.closest('.score');
   if(!sc) return;
   var r=Number(sc.dataset.r), t=Number(sc.dataset.t);
@@ -976,7 +1820,7 @@ $('rounds').addEventListener('click',function(e){
   function commit(){
     var v=inp.value.trim()===''?0:parseInt(inp.value,10);
     if(!isNaN(v)) S.rounds[r][t]=v;
-    save(true); renderGame();
+    save(true); renderGame(); livePut(false);
   }
   inp.addEventListener('blur',commit);
   inp.addEventListener('keydown',function(e2){
@@ -988,7 +1832,7 @@ $('rounds').addEventListener('click',function(e){
 var confirmState=null;
 function armConfirm(btn,label,run){
   btn.addEventListener('click',function(){
-    if(confirmState===btn){ confirmState=null; btn.classList.remove('warn'); run(); }
+    if(confirmState===btn){ confirmState=null; btn.classList.remove('warn'); btn.textContent=btn.dataset.orig; run(); }
     else {
       if(confirmState){ confirmState.classList.remove('warn'); confirmState.textContent=confirmState.dataset.orig; }
       confirmState=btn; btn.dataset.orig=btn.textContent;
@@ -1001,11 +1845,14 @@ function armConfirm(btn,label,run){
 }
 armConfirm($('finish'),'Tap again to log it',finishGame);
 armConfirm($('discard'),'Tap again to discard',function(){
-  S.rounds=[]; S.acked=[false,false]; S.date=todayISO(); save(true); renderGame();
+  livePut(true);
+  S.rounds=[]; S.acked=[false,false]; S.date=todayISO(); S.gameId=null; save(true); renderAll();
 });
-armConfirm($('wipe'),'Tap again to erase',function(){
-  try{ localStorage.removeItem(K); localStorage.removeItem(SNAPK); }catch(e){}
-  S=blank(); renderAll(); toast('Everything erased');
+armConfirm($('wipe'),'Tap again to clear this phone',function(){
+  [K,SNAPK,BOOKK,CODEK].forEach(lsDel);
+  gen++; S=blank(); B=blankBook(); net='idle'; codeProblem=null; problemText=null; liveList=[];
+  lsSet(K, JSON.stringify(S));
+  renderAll(); showView('game'); paintStatus(); toast('This phone is cleared');
 });
 
 $('share').addEventListener('click',shareCard);
@@ -1016,8 +1863,8 @@ $('importfile').addEventListener('change',function(){
   var f=this.files[0]; if(!f) return;
   var fr=new FileReader();
   fr.onload=function(){
-    try{ applyState(JSON.parse(fr.result),'Backup loaded'); }
-    catch(e){ toast('Couldn\u2019t read that file'); }
+    try{ loadData(JSON.parse(fr.result),'Backup loaded'); }
+    catch(e){ toast('Couldn’t read that file'); }
   };
   fr.readAsText(f); this.value='';
 });
@@ -1031,90 +1878,87 @@ $('copytext').addEventListener('click',function(){
 $('pastetext').addEventListener('click',function(){
   var txt=$('importtext').value.trim();
   if(!txt){ toast('Paste a backup first'); return; }
-  try{ if(applyState(JSON.parse(txt),'Restored')) $('importtext').value=''; }
-  catch(e){ toast('That doesn\u2019t look like a backup'); }
+  try{ if(loadData(JSON.parse(txt),'Added')) $('importtext').value=''; }
+  catch(e){ toast('That doesn’t look like a backup'); }
 });
-$('view-history').addEventListener('change',function(e){
-  var d=e.target.closest('[data-gdate]'); if(!d||!d.value) return;
-  var id=Number(d.dataset.gdate);
-  for(var i=0;i<S.archive.length;i++){ if(S.archive[i].id===id){ S.archive[i].date=d.value; break; } }
-  save(true); toast('Date updated');
+$('codeagain').addEventListener('click',function(){
+  if(code()){
+    lsDel(CODEK); S.codeLater=false; save(false); liveList=[]; renderAll(); toast('Code forgotten on this phone');
+  } else { S.codeLater=false; save(false); showView('game'); }
 });
-/* Two-tap confirm for buttons History rebuilds on every render, so armConfirm's
-   bind-once approach cannot be used. Same feel: first tap relabels, and it
-   disarms itself after four seconds. */
-var armedBtn=null, armedTimer=null;
+
+/* Two-tap (or more) confirm for buttons that are rebuilt on every render. Each tap
+   moves to the next label; the last tap runs it. Disarms itself after four seconds. */
+var armedBtn=null, armedTimer=null, armedStep=0;
 function disarm(){
   if(armedBtn && armedBtn.isConnected && armedBtn.dataset.orig!==undefined){
     armedBtn.textContent=armedBtn.dataset.orig;
     armedBtn.classList.remove('armed');
   }
-  armedBtn=null; clearTimeout(armedTimer);
+  armedBtn=null; armedStep=0; clearTimeout(armedTimer);
 }
-function twoTap(btn,label,run){
-  if(armedBtn===btn){ disarm(); run(); return; }
-  disarm();
-  armedBtn=btn; btn.dataset.orig=btn.textContent;
-  btn.textContent=label; btn.classList.add('armed');
-  armedTimer=setTimeout(disarm,4000);
+function multiTap(btn,labels,run){
+  if(armedBtn!==btn){ disarm(); armedBtn=btn; btn.dataset.orig=btn.textContent; armedStep=0; }
+  if(armedStep>=labels.length){ disarm(); run(); return; }
+  btn.textContent=labels[armedStep++]; btn.classList.add('armed');
+  clearTimeout(armedTimer); armedTimer=setTimeout(disarm,4000);
 }
+function twoTap(btn,label,run){ multiTap(btn,[label],run); }
 
-/* Put a logged game back on the board. It carries its own date and names with
-   it, because it is that game being resumed, not a new one. */
+/* Put a logged game back on the board. It keeps its id, date and players: it is that
+   game being resumed. Other phones keep showing the logged version until it is logged
+   again, which replaces it. */
 function reopenGame(id){
-  var gi=gameIndex(id); if(gi<0) return;
-  if(S.rounds.length){
-    toast('Log or discard the game on the board first');
-    return;
-  }
-  var g=S.archive[gi];
+  var g=B.games[id]; if(!g) return;
+  if(S.rounds.length){ toast('Log or discard the game on the board first'); return; }
+  if(g.needs){ toast('Pick this game’s players first'); return; }
   S.rounds=g.rounds.map(function(r){ return [r[0],r[1]]; });
-  S.date=g.date||todayISO();
-  if(g.names && g.names.length===2) S.names=g.names.slice();
+  S.date=g.played_on||todayISO();
+  S.lineup=g.side_a.concat(g.side_b);
+  S.gameId=g.id;
   S.acked=[false,false];
-  S.archive.splice(gi,1);
   openGame=null;
-  save(true); renderAll(); showView('game');
+  save(true); renderAll(); showView('game'); livePut(false);
   toast('Back on the board');
 }
 
+$('view-history').addEventListener('change',function(e){
+  var d=e.target.closest('[data-gdate]'); if(!d||!d.value) return;
+  var g=B.games[d.dataset.gdate]; if(!g) return;
+  g.played_on=d.value; touch('g',d.dataset.gdate,'up'); toast('Date updated');
+});
 $('view-history').addEventListener('click',function(e){
   var t=e.target;
-
   var open=t.closest('[data-open]');
-  if(open){ var oid=Number(open.dataset.open);
+  if(open){ var oid=open.dataset.open;
     disarm(); openGame = openGame===oid ? null : oid; renderHistory(); return; }
-
+  var ep=t.closest('[data-editp]');
+  if(ep){ openPicker(ep.dataset.editp); return; }
   var re=t.closest('[data-reopen]');
   if(re){ twoTap(re, S.rounds.length?'Board is not empty':'Tap again to reopen', function(){
-    reopenGame(Number(re.dataset.reopen)); }); return; }
-
+    reopenGame(re.dataset.reopen); }); return; }
   var del=t.closest('[data-delgame]');
-  if(del){ var did=Number(del.dataset.delgame);
+  if(del){ var did=del.dataset.delgame;
     twoTap(del,'Tap again to delete',function(){
-      S.archive=S.archive.filter(function(g){ return g.id!==did; });
-      save(true); renderHistory(); renderGame(); toast('Game deleted');
+      var g=B.games[did]; if(!g) return;
+      g.deleted=true; touch('g',did,'up'); renderHistory(); renderGame(); toast('Game deleted');
     }); return; }
-
   var rd=t.closest('[data-gdel]');
-  if(rd){ var gi=gameIndex(Number(rd.dataset.gdel)); if(gi<0) return;
-    S.archive[gi].rounds.splice(Number(rd.dataset.r),1);
-    save(true); renderHistory(); return; }
-
-  // Inline score editing, the same gesture as This game.
+  if(rd){ var g0=B.games[rd.dataset.gdel]; if(!g0) return;
+    g0.rounds.splice(Number(rd.dataset.r),1); touch('g',rd.dataset.gdel,'up'); renderHistory(); return; }
   var sc=t.closest('.score[data-gid]');
   if(!sc) return;
-  var g2=gameIndex(Number(sc.dataset.gid)); if(g2<0) return;
+  var gid=sc.dataset.gid, g2=B.games[gid]; if(!g2) return;
   var r2=Number(sc.dataset.r), c2=Number(sc.dataset.t);
   var inp=document.createElement('input');
   inp.className='cellin'; inp.type='number'; inp.inputMode='numeric';
-  inp.value=S.archive[g2].rounds[r2][c2];
+  inp.value=g2.rounds[r2][c2];
   inp.setAttribute('aria-label','Score for round '+(r2+1));
   sc.replaceWith(inp); inp.focus(); inp.select();
   function commit(){
     var v=inp.value.trim()===''?0:parseInt(inp.value,10);
-    if(!isNaN(v)) S.archive[g2].rounds[r2][c2]=v;
-    save(true); renderHistory();
+    if(!isNaN(v) && v!==g2.rounds[r2][c2]){ g2.rounds[r2][c2]=v; touch('g',gid,'up'); }
+    renderHistory();
   }
   inp.addEventListener('blur',commit);
   inp.addEventListener('keydown',function(e2){
@@ -1122,31 +1966,119 @@ $('view-history').addEventListener('click',function(e){
     if(e2.key==='Escape'){ inp.removeEventListener('blur',commit); renderHistory(); }
   });
 });
+
+$('view-picker').addEventListener('click',function(e){
+  var t=e.target, b;
+  if((b=t.closest('[data-pp]'))){ pickToggle(b.dataset.pp); renderPicker(); return; }
+  if((b=t.closest('[data-add="pk"]'))){ addFromPicker(false); return; }
+  if((b=t.closest('[data-yes="pk"]'))){ var m=player(suggest.match); suggest=null; pick.adding=false;
+    if(m.hidden){ m.hidden=false; touch('p',m.id,'up'); }
+    if(picked().indexOf(m.id)<0) pickToggle(m.id); renderPicker(); return; }
+  if((b=t.closest('[data-no="pk"]'))){ addFromPicker(true); return; }
+  b=t.closest('[data-pk]'); if(!b) return;
+  var a=b.dataset.pk;
+  if(a==='cancel'){ var tg=pick.target; pick=null; showView(tg==='board'?'game':'history'); }
+  else if(a==='swap'){ pick.rot=(pick.rot+1)%3; renderPicker(); }   // AB|CD -> AC|BD -> AD|BC -> AB|CD
+  else if(a==='clear'){ pick.base=[]; pick.rot=0; renderPicker(); }
+  else if(a==='new'){ pick.adding=true; pick.name=''; suggest=null; renderPicker(); }
+  else if(a==='hidden'){ pick.showHidden=!pick.showHidden; renderPicker(); }
+  else if(a==='done'){ pickerDone(); }
+});
+$('view-picker').addEventListener('input',function(e){ if(e.target.id==='newname'){ pick.name=e.target.value; if(suggest){ suggest=null; renderPicker(); } } });
+$('view-picker').addEventListener('keydown',function(e){ if(e.key==='Enter' && e.target.id==='newname') addFromPicker(false); });
+function addFromPicker(force){
+  var r=tryAdd('pk',force);
+  if(r==='ask'){ renderPicker(); return; }
+  if(r){ pick.adding=false; pick.name=''; if(picked().length<4) pickToggle(r.id); toast(r.name+' added'); }
+  renderPicker();
+}
+
+$('view-people').addEventListener('click',function(e){
+  var t=e.target, b;
+  if((b=t.closest('[data-add="pe"]'))){ addFromPeople(false); return; }
+  if((b=t.closest('[data-yes="pe"]'))){ var m=player(suggest.match); suggest=null;
+    if(m.hidden){ m.hidden=false; touch('p',m.id,'up'); toast(m.name+' is shown again'); }
+    else toast(m.name+' is already here');
+    renderPeople(); return; }
+  if((b=t.closest('[data-no="pe"]'))){ addFromPeople(true); return; }
+  if((b=t.closest('[data-person]'))){ var id=b.dataset.person; disarm();
+    openPerson = openPerson===id ? null : id; renaming=null; merging=null; renderPeople(); return; }
+  if((b=t.closest('[data-rename]'))){ renaming=b.dataset.rename; renderPeople(); return; }
+  if((b=t.closest('[data-ren-cancel]'))){ renaming=null; renderPeople(); return; }
+  if((b=t.closest('[data-ren-save]'))){ saveRename(b.dataset.renSave); return; }
+  if((b=t.closest('[data-hide]'))){ var p=player(b.dataset.hide); p.hidden=!p.hidden; touch('p',p.id,'up');
+    toast(p.name+(p.hidden?' hidden — stats are kept':' shown again')); renderPeople(); return; }
+  if((b=t.closest('[data-merge]'))){ merging=b.dataset.merge; renderPeople(); return; }
+  if((b=t.closest('[data-merge-cancel]'))){ merging=null; disarm(); renderPeople(); return; }
+  if((b=t.closest('[data-merge-go]'))){
+    var from=b.dataset.mergeGo, into=$('mergeto').value;
+    if(!into){ toast('Choose who to merge into'); return; }
+    var nf=gamesOf(from), fromName=player(from).name, intoName=player(into).name;
+    multiTap(b,['Move '+plural(nf,'game')+' to '+intoName+'?','Tap again: '+fromName+' is removed'],function(){
+      mergePlayer(from,into); renderPeople(); });
+    return; }
+  if((b=t.closest('[data-delp]'))){
+    var did=b.dataset.delp, n=gamesOf(did), nm=player(did).name;
+    multiTap(b,[ n ? 'Played '+plural(n,'game')+'. Delete?' : 'Never played. Delete?',
+                 n ? 'Tap again: shows as Former player' : 'Tap again to delete' ],function(){
+      deletePlayer(did); toast(nm+' deleted'); renderPeople(); });
+    return; }
+});
+$('view-people').addEventListener('keydown',function(e){
+  if(e.key==='Enter' && e.target.id==='newname') addFromPeople(false);
+  if(e.key==='Enter' && e.target.id==='renamein') saveRename(renaming);
+});
+$('view-people').addEventListener('input',function(e){ if(e.target.id==='newname' && suggest){ var v=e.target.value; suggest=null; renderPeople(); $('newname').value=v; $('newname').focus(); } });
+function addFromPeople(force){
+  var keep=$('newname')?$('newname').value:'';
+  var r=tryAdd('pe',force);
+  renderPeople();
+  if(r==='ask'){ $('newname').value=keep; return; }
+  if(r) toast(r.name+' added');
+}
+function saveRename(id){
+  var v=($('renamein').value||'').trim().replace(/\s+/g,' ');
+  if(!v){ toast('A name can’t be empty'); return; }
+  var other=findByName(v);
+  if(other && other.id!==id){ toast(other.name+' already exists — use Merge instead'); return; }
+  var p=player(id); p.name=v.slice(0,60); touch('p',id,'up'); renaming=null; renderPeople(); renderGame();
+}
+
 $('snaps').addEventListener('click',function(e){
   var b=e.target.closest('[data-snap]'); if(!b) return;
   var list=snaps(), item=list[Number(b.dataset.snap)];
   if(!item) return;
-  try{ applyState(JSON.parse(item.d),'Rolled back'); }catch(err){ toast('Restore point unreadable'); }
+  try{
+    var d=JSON.parse(item.d);
+    pushSnap();
+    S.rounds=cleanRounds(d.rounds);
+    S.date=/^\d{4}-\d{2}-\d{2}$/.test(d.date||'')?d.date:S.date;
+    if(Array.isArray(d.lineup)&&d.lineup.length===4) S.lineup=d.lineup;
+    if(d.gameId) S.gameId=d.gameId;
+    S.acked=Array.isArray(d.acked)?d.acked:[false,false];
+    save(false); renderAll(); toast('Board rolled back');
+  }catch(err){ toast('Restore point unreadable'); }
 });
 
-/* nudge to take a file backup now and then */
-function nudge(){
-  if(!S.archive.length) return;
-  var stale = !S.lastExport || (Date.now()-S.lastExport) > 1000*60*60*24*30;
-  if(stale) setStatus(true,'Saved \u2014 worth downloading a backup file');
-}
-
-if(!storageOK) setStatus(false,'This browser is blocking storage — use Backup');
+/* ---------------- start ---------------- */
+carryOverOnce();
 renderGame();
 resetSigns();
-nudge();
 showView('game');
+paintStatus();
+sync().then(liveLoop);
+window.addEventListener('online',function(){ sync(); liveLoop(); });
+window.addEventListener('offline',function(){ net='down'; paintStatus(); });
+document.addEventListener('visibilitychange',function(){ if(!document.hidden){ sync(); liveLoop(); } });
+setInterval(function(){ if(!document.hidden) sync(); }, 60000);
 
 if('serviceWorker' in navigator){
   window.addEventListener('load',function(){
     navigator.serviceWorker.register('sw.js').catch(function(){});
   });
 }
+// For the browser tests only: read-only peeks, nothing here changes anything.
+window.__bk={ book:function(){return B;}, state:function(){return S;}, stats:computeStats, sync:sync };
 })();
 </script>
 </body>
