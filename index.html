@@ -398,6 +398,7 @@ button.prow{width:100%;background:none;border-left:0;border-right:0;border-top:0
     <div class="bsec">
       <div class="label">Online saving</div>
       <p id="onlinetext"></p>
+      <button class="btn full hidden" id="showcode" style="margin-bottom:8px">Show the family code</button>
       <button class="btn full" id="codeagain">Type the family code</button>
     </div>
 
@@ -1473,6 +1474,10 @@ function renderBackup(){
     ? 'On. Games logged here are saved online and show on every phone with the family code.'
     : 'Off on this phone. Type the family code once to save games online.';
   $('codeagain').textContent = code() ? 'Forget the code on this phone' : 'Type the family code';
+  // Shows the code as it was typed on THIS phone, to read out to someone. Online there is
+  // only a scrambled copy, so a phone without the code has nothing to show.
+  $('showcode').classList.toggle('hidden', !code());
+  $('showcode').textContent = showingCode && code() ? 'Family code: '+code()+'  \u00b7  tap to hide' : 'Show the family code';
   var pend=Object.keys(B.dirty).length+B.merges.length;
   $('cleartext').textContent = 'Empties this phone and forgets the family code. Games saved online are not '+
     'touched: they come back when the code is typed again.'+
@@ -1747,6 +1752,7 @@ function showView(v){
   });
   if(v!=='watch' && watching){ watching=null; liveLoop(); }
   if(v!=='people'){ openPerson=null; renaming=null; merging=null; }
+  if(v!=='backup') showingCode=false;   // hidden again whenever you leave Backup
   if(v!=='picker') pick=null;
   suggest=null;
   disarm();
@@ -1881,6 +1887,8 @@ $('pastetext').addEventListener('click',function(){
   try{ if(loadData(JSON.parse(txt),'Added')) $('importtext').value=''; }
   catch(e){ toast('That doesn’t look like a backup'); }
 });
+var showingCode=false;
+$('showcode').addEventListener('click',function(){ showingCode=!showingCode; renderBackup(); });
 $('codeagain').addEventListener('click',function(){
   if(code()){
     lsDel(CODEK); S.codeLater=false; save(false); liveList=[]; renderAll(); toast('Code forgotten on this phone');
