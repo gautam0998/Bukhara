@@ -52,7 +52,8 @@ Nothing online can be read or changed without the family code. It is never in th
   Only a scrambled copy is stored, so nobody can look the code up later, not even in
   Supabase; if it is forgotten, set a new one. Changing it asks every phone for the new one.
 - **On each phone (once):** the app shows "Type the family code" on This game. It is also
-  under Backup → Online saving.
+  under Backup → Online saving, where a phone that has the code can also show it
+  ("Show the family code"), to read out to someone. A phone without it has nothing to show.
 - Ten wrong tries in an hour pause online saving for everyone for that hour.
 
 `supabase/schema.sql` is the record of the online store. The free plan sleeps after 7 days
