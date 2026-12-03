@@ -30,7 +30,9 @@
 html,body{margin:0;background:var(--felt);}
 body{
   color:var(--bone); font-family:var(--sans);
-  padding:max(20px,env(safe-area-inset-top)) 16px calc(48px + env(safe-area-inset-bottom));
+  /* The extra 18px keeps the header clear of the band under the iPhone clock, which iOS
+     blurs when the app runs from the home screen. */
+  padding:max(20px,calc(env(safe-area-inset-top) + 18px)) 16px calc(48px + env(safe-area-inset-bottom));
   -webkit-font-smoothing:antialiased; min-height:100vh;
 }
 .wrap{max-width:560px;margin:0 auto;}
