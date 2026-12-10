@@ -57,7 +57,7 @@ Nothing online can be read or changed without the family code. It is never in th
 - Ten wrong tries in an hour pause online saving for everyone for that hour.
 
 `supabase/schema.sql` is the record of the online store. The free plan sleeps after 7 days
-unused; `.github/workflows/keep-awake.yml` knocks four times a day so it does not.
+unused; `.github/workflows/keep-awake.yml` knocks four times a day so it does not, and switches itself back on so GitHub never turns it off.
 
 ## How scores are stored (before players, kept for reference)
 

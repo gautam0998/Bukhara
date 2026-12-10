@@ -5,13 +5,17 @@
 # knocks also cover for missed ones.
 # bk_ping reads nothing private and takes no family code. The link and key below are the
 # public ones already in index.html.
-# Note: GitHub pauses scheduled runs in a repo with no new commits for 60 days. If that
-# happens, GitHub emails the owner; one tap on "Enable workflow" in Actions restarts it.
+# GitHub turns off scheduled runs in a repo with no new commits for 60 days. The second
+# step stops that: each run switches this workflow on again through GitHub's API, which
+# restarts the 60-day count without adding commits. If it ever fails, GitHub emails the
+# owner, and one tap on "Enable workflow" in Actions restarts it.
 name: Keep Supabase awake
 on:
   schedule:
     - cron: '23 */6 * * *'
   workflow_dispatch:
+permissions:
+  actions: write
 jobs:
   ping:
     runs-on: ubuntu-latest
@@ -22,3 +26,8 @@ jobs:
             -H "apikey: sb_publishable_IwAmdORafxnAd5kjdjwuHQ_z2wLhkwi" -H "Content-Type: application/json" -d '{}')
           echo "$out"
           test "$out" = '"awake"'
+      - name: Stay switched on
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/keep-awake.yml/enable"
