@@ -1,5 +1,8 @@
-# Supabase's free plan puts a project to sleep after 7 days without use. This knocks on
-# the Bukhara project every 3 days so the family's online scorebook never sleeps.
+# Supabase's free plan pauses a project that shows too little database activity over a
+# week; its docs say "a few user requests to the database each day" is what keeps it
+# awake. A knock every 3 days was not enough (the project was paused on 10 Dec 2026), so
+# this knocks four times a day. GitHub sometimes skips scheduled runs, so the spare
+# knocks also cover for missed ones.
 # bk_ping reads nothing private and takes no family code. The link and key below are the
 # public ones already in index.html.
 # Note: GitHub pauses scheduled runs in a repo with no new commits for 60 days. If that
@@ -7,7 +10,7 @@
 name: Keep Supabase awake
 on:
   schedule:
-    - cron: '23 4 */3 * *'
+    - cron: '23 */6 * * *'
   workflow_dispatch:
 jobs:
   ping:
