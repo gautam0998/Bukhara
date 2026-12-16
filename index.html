@@ -125,6 +125,9 @@ h1{font-family:var(--display);font-weight:800;font-size:19px;letter-spacing:.22e
 .btn.solid{background:var(--surface2);color:var(--bone);border-color:var(--surface2);}
 .btn.warn{color:var(--flag);border-color:rgba(232,115,74,.5);}
 .btn.full{width:100%;flex:none;}
+.run.crossed{font-weight:600;}
+.gdates{display:flex;align-items:center;gap:6px;}
+.gends{font-family:var(--mono);font-size:11px;color:var(--muted);}
 
 .rowlabel{display:flex;justify-content:space-between;align-items:center;gap:10px;}
 .dateinput{background:none;border:0;color:var(--muted);font-family:var(--mono);font-size:11px;
@@ -593,6 +596,21 @@ function fmtDay(iso){
   var d=new Date(iso+'T00:00:00');
   return isNaN(d) ? iso : d.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
 }
+/* A local YYYY-MM-DD from a timestamp. */
+function isoDay(ms){
+  var d=new Date(ms); if(isNaN(d)) return null;
+  var p=function(n){ return (n<10?'0':'')+n; };
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
+}
+/* "16 Dec 2026", or "15 Dec 2026 – 16 Dec 2026" when the game ran past midnight. */
+function fmtRange(start,end){
+  if(!end || !start || end<=start) return fmtDay(start||end);
+  return fmtDay(start)+' – '+fmtDay(end);
+}
+/* The round a pair first reached 1000, while they are still at 1000 or more. */
+function hitsOf(rounds){
+  return [0,1].map(function(t){ return sum(rounds,t)>=TARGET ? hitRound(rounds,t) : null; });
+}
 var toastTimer=null;
 function toast(msg){
   var t=$('toast'); t.textContent=msg; t.classList.add('show');
@@ -958,6 +976,12 @@ function ago(iso){
   return Math.round(s/60)+' min ago';
 }
 
+/* A running total under a round's score; flagged in the round the pair reached 1000. */
+function runSpan(v,crossed){
+  return '<span class="run'+(crossed?' crossed':'')+'" style="color:'+
+    (crossed?'var(--flag)':signColor(v,'var(--muted)'))+'"'+
+    (crossed?' title="Reached 1000 this round"':'')+'>'+(crossed?'&#9873; ':'')+fmtSigned(v)+'</span>';
+}
 /* ---------------- render: This game ---------------- */
 function renderGame(){
   var totals=[sum(S.rounds,0),sum(S.rounds,1)];
@@ -983,7 +1007,7 @@ function renderGame(){
     $('card'+t).className='card'+(hits[t]!==null?' hit':'');
     $('card'+t).style.color=hits[t]!==null?colorOf(t):'';
     $('foot'+t).innerHTML = hits[t]!==null
-      ? '<span class="hitlabel">&#9873; Hit 1000</span>'
+      ? '<span class="hitlabel">&#9873; Hit 1000 in round '+hits[t]+'</span>'
       : (TARGET-totals[t])+' to go';
   }
 
@@ -1022,8 +1046,7 @@ function renderGame(){
       for(var c=0;c<2;c++){
         html+='<div class="cell"><span class="score" data-r="'+k+'" data-t="'+c+'" '+
               'style="color:'+signColor(S.rounds[k][c])+'">'+fmtSigned(S.rounds[k][c])+
-              '<span class="run" style="color:'+signColor(run[k][c],'var(--muted)')+'">'+
-              fmtSigned(run[k][c])+'</span></span></div>';
+              runSpan(run[k][c], hits[c]===k+1)+'</span></div>';
       }
       html+='<button class="x" data-del="'+k+'" aria-label="Remove round '+(k+1)+'">&times;</button></div>';
     }
@@ -1230,8 +1253,11 @@ function renderHistory(){
        '<button class="gopen" data-open="'+gid+'" aria-expanded="'+open+'">'+
        '<span class="mono">Game '+(i+1)+' &middot; '+nR+(nR===1?' round':' rounds')+'</span>'+
        '<span class="gchev" aria-hidden="true">&#9662;</span></button>'+
-       '<input type="date" class="dateinput" data-gdate="'+gid+'" value="'+
-       esc(g.played_on||'')+'" aria-label="Date of game '+(i+1)+'"></div>';
+       '<span class="gdates"><input type="date" class="dateinput" data-gdate="'+gid+'" value="'+
+       esc(g.played_on||'')+'" aria-label="Date of game '+(i+1)+'">'+
+       (function(){ var e=g.ended_at?isoDay(g.ended_at):null;
+         return e && g.played_on && e>g.played_on ? '<span class="gends">&ndash; '+esc(fmtDay(e))+'</span>' : ''; })()+
+       '</span></div>';
     for(var t=0;t<2;t++){
       h+='<div class="bar-row">'+
          '<span class="bname" style="color:'+colorOf(t)+'">'+esc(gameLabel(g,t))+'</span>'+
@@ -1246,7 +1272,7 @@ function renderHistory(){
       '. <button class="link inl" data-editp="'+gid+'">Fix players</button></div>';
 
     if(open){
-      var gra=0, grb=0, grun=[];
+      var ghit=hitsOf(g.rounds), gra=0, grb=0, grun=[];
       for(var q=0;q<nR;q++){ gra+=g.rounds[q][0]; grb+=g.rounds[q][1]; grun.push([gra,grb]); }
       h+='<div class="gdetail">';
       if(nR===0){
@@ -1260,8 +1286,7 @@ function renderHistory(){
           for(var c2=0;c2<2;c2++){
             h+='<div class="cell"><span class="score" data-gid="'+gid+'" data-r="'+k2+'" data-t="'+c2+'" '+
                'style="color:'+signColor(g.rounds[k2][c2])+'">'+fmtSigned(g.rounds[k2][c2])+
-               '<span class="run" style="color:'+signColor(grun[k2][c2],'var(--muted)')+'">'+
-               fmtSigned(grun[k2][c2])+'</span></span></div>';
+               runSpan(grun[k2][c2], ghit[c2]===k2+1)+'</span></div>';
           }
           h+='<button class="x" data-gdel="'+gid+'" data-r="'+k2+
              '" aria-label="Remove round '+(k2+1)+'">&times;</button></div>';
@@ -1572,12 +1597,12 @@ function seriesRecord(sides, uptoId){
 /* What the poster shows: the game on the board, or a logged game (final, and its
    series counts every meeting up to and including it). */
 function boardSource(){
-  return { rounds:S.rounds, date:S.date, logged:false,
+  return { rounds:S.rounds, date:S.date, end:todayISO(), logged:false,
            names:[boardLabel(0), boardLabel(1)],
            series: S.lineup ? seriesRecord([sideIds(S.lineup,0),sideIds(S.lineup,1)]) : null };
 }
 function gameSource(g){
-  return { rounds:g.rounds, date:g.played_on, logged:true,
+  return { rounds:g.rounds, date:g.played_on, end:g.ended_at?isoDay(g.ended_at):null, logged:true,
            names:[gameLabel(g,0), gameLabel(g,1)],
            series: g.needs ? null : seriesRecord([g.side_a,g.side_b], g.id) };
 }
@@ -1624,7 +1649,7 @@ function drawCard(src){
   var title='BUKHARA', tx=P;
   for(var i=0;i<title.length;i++){ x.fillText(title[i],tx,96); tx+=x.measureText(title[i]).width+11; }
   x.fillStyle=C.muted; x.font="500 26px "+MONO; x.textAlign='right';
-  x.fillText(fmtDay(src.date),W-P,96); x.textAlign='left';
+  x.fillText(fit(fmtRange(src.date,src.end),W-P*2-330,"500 26px "+MONO),W-P,96); x.textAlign='left';
 
   var scale=Math.max(TARGET*1.12, Math.max(totals[0],totals[1])*1.08);
   for(var t=0;t<2;t++){
@@ -1645,9 +1670,9 @@ function drawCard(src){
     x.fillRect(cx+32+(TARGET/scale)*rw,ry-7,4,23);
 
     x.font="500 22px "+MONO;
-    if(hits[t]!==null){ x.fillStyle=C.flag; x.fillText('⚑ HIT 1000',cx+32,teamY+248); }
+    if(hits[t]!==null){ x.fillStyle=C.flag; x.fillText('⚑ HIT 1000 IN R'+hits[t],cx+32,teamY+248); }
     else { x.fillStyle=C.muted; x.fillText((TARGET-totals[t])+' TO GO',cx+32,teamY+248); }
-    x.fillStyle=C.muted; x.textAlign='right'; x.fillText('1000',cx+cw-32,teamY+248); x.textAlign='left';
+    if(hits[t]===null){ x.fillStyle=C.muted; x.textAlign='right'; x.fillText('1000',cx+cw-32,teamY+248); x.textAlign='left'; }
   }
 
   if(chartY!==null){
@@ -1683,6 +1708,10 @@ function drawCard(src){
         x.fillStyle=C.felt; x.beginPath(); x.arc(xOf(k3),yOf(run[k3][t2]),8,0,6.2832); x.fill();
         x.fillStyle=t2===0?C.gold:C.jade;
         x.beginPath(); x.arc(xOf(k3),yOf(run[k3][t2]),5,0,6.2832); x.fill();
+        if(hits[t2]===k3+1){
+          x.strokeStyle=C.flag; x.lineWidth=3;
+          x.beginPath(); x.arc(xOf(k3),yOf(run[k3][t2]),14,0,6.2832); x.stroke();
+        }
       }
     }
     x.fillStyle=C.muted; x.font="500 18px "+MONO;
@@ -1707,8 +1736,9 @@ function drawCard(src){
         x.textAlign='right';
         x.font="500 34px "+MONO; x.fillStyle=rounds[k][c3]<0?C.flag:C.bone;
         x.fillText(fmtSigned(rounds[k][c3]),colX[c3],yy);
-        x.font="400 21px "+MONO; x.fillStyle=run[k][c3]<0?C.flag:C.muted;
-        x.fillText(fmtSigned(run[k][c3]),colX[c3],yy+28);
+        var crossed=hits[c3]===k+1;
+        x.font=(crossed?"600 ":"400 ")+"21px "+MONO; x.fillStyle=(run[k][c3]<0||crossed)?C.flag:C.muted;
+        x.fillText((crossed?'⚑ ':'')+fmtSigned(run[k][c3]),colX[c3],yy+28);
         x.textAlign='left';
       }
       x.strokeStyle='rgba(42,66,61,.65)'; x.lineWidth=1.5;
