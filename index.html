@@ -496,7 +496,7 @@ function cleanRounds(r){
    names and archive are the OLD shape: read once for the carry-over, then emptied. */
 function blank(){
   return { rounds:[], acked:[false,false], lineup:null, gameId:null, lastExport:null,
-           date:todayISO(), codeLater:false, carried:true, names:null, archive:[] };
+           date:todayISO(), datePicked:false, codeLater:false, carried:true, names:null, archive:[] };
 }
 function sane(d){
   if(!d || typeof d!=='object' || !Array.isArray(d.rounds)) return null;
@@ -508,6 +508,7 @@ function sane(d){
     gameId: d.gameId || null,
     lastExport: d.lastExport || null,
     date: /^\d{4}-\d{2}-\d{2}$/.test(d.date||'') ? d.date : todayISO(),
+    datePicked: !!d.datePicked,
     codeLater: !!d.codeLater,
     carried: !!d.carried,
     names: Array.isArray(d.names)&&d.names.length===2 ? d.names : null,
@@ -517,6 +518,13 @@ function sane(d){
 
 var S;
 try { S = sane(JSON.parse(lsGet(K))) || blank(); } catch(e){ S = blank(); }
+/* The board's date is the day the game is played. It was set when the last game was
+   logged, so a board left empty for days kept that old day. Unless someone picked a
+   date by hand, an empty board, and the first round of a game, take today's. */
+function freshDate(){
+  if(!S.datePicked && (S.rounds.length===0 || !S.gameId)) S.date=todayISO();
+}
+freshDate();
 // A phone that has never run any version starts carried; one with old data does not.
 if(lsGet(K)===null) S.carried = true;
 
@@ -1259,6 +1267,7 @@ function renderHistory(){
              '" aria-label="Remove round '+(k2+1)+'">&times;</button></div>';
         }
       }
+      if(nR) h+='<button class="btn full solid" data-shareg="'+gid+'" style="margin-top:14px">Share image</button>';
       h+='<div class="gactions">'+
          '<button class="btn" data-editp="'+gid+'">Edit players</button>'+
          '<button class="btn" data-reopen="'+gid+'">Reopen game</button>'+
@@ -1512,7 +1521,7 @@ function addRound(){
   if(a===''&&b==='') return;
   var na=a===''?0:parseInt(a,10), nb=b===''?0:parseInt(b,10);
   if(isNaN(na)||isNaN(nb)) return;
-  if(!S.gameId) S.gameId=newGid();
+  if(!S.gameId){ freshDate(); S.gameId=newGid(); }
   S.rounds.push([Math.abs(na)*sign[0], Math.abs(nb)*sign[1]]);
   $('in0').value=''; $('in1').value='';
   resetSigns();
@@ -1527,9 +1536,9 @@ function finishGame(){
   B.games[sid]={ id:id, played_on:S.date, side_a:sideIds(S.lineup,0), side_b:sideIds(S.lineup,1),
                  rounds:S.rounds, ended_at:new Date().toISOString(), deleted:false, needs:false };
   livePut(true);
-  S.rounds=[]; S.acked=[false,false]; S.date=todayISO(); S.gameId=null;   // line-up stays for the next game
+  S.rounds=[]; S.acked=[false,false]; S.date=todayISO(); S.datePicked=false; S.gameId=null;   // line-up stays for the next game
   touch('g',sid,'up');
-  save(true); renderAll(); showView('history');
+  save(true); openGame=sid; renderAll(); showView('history');
   toast('Game logged');
 }
 
@@ -1543,11 +1552,15 @@ function rr(x,c,y,w,h,r){
   x.arcTo(c,y+h,c,y,r); x.arcTo(c,y,c+w,y,r); x.closePath();
 }
 /* This pairing's record against this opposing pairing, from logged games. */
-function seriesRecord(){
-  if(!S.lineup) return null;
-  var ka=sideIds(S.lineup,0).slice().sort().join('|'), kb=sideIds(S.lineup,1).slice().sort().join('|');
-  var wins=[0,0], ties=0, n=0;
-  liveGames().forEach(function(g){ if(g.needs) return;
+function seriesRecord(sides, uptoId){
+  if(!sides || !sides[0] || !sides[1]) return null;
+  var ka=sides[0].slice().sort().join('|'), kb=sides[1].slice().sort().join('|');
+  var wins=[0,0], ties=0, n=0, list=liveGames();
+  if(uptoId!==undefined && uptoId!==null){
+    var at=-1; list.forEach(function(g,i){ if(String(g.id)===String(uptoId)) at=i; });
+    if(at>=0) list=list.slice(0,at+1);
+  }
+  list.forEach(function(g){ if(g.needs) return;
     var a=g.side_a.slice().sort().join('|'), b=g.side_b.slice().sort().join('|'), f=[sum(g.rounds,0),sum(g.rounds,1)];
     var flip = a===kb && b===ka; if(!(a===ka&&b===kb) && !flip) return;
     n++; var x=flip?[f[1],f[0]]:f;
@@ -1556,15 +1569,28 @@ function seriesRecord(){
   return n ? {wins:wins, ties:ties, n:n} : null;
 }
 
-function drawCard(){
+/* What the poster shows: the game on the board, or a logged game (final, and its
+   series counts every meeting up to and including it). */
+function boardSource(){
+  return { rounds:S.rounds, date:S.date, logged:false,
+           names:[boardLabel(0), boardLabel(1)],
+           series: S.lineup ? seriesRecord([sideIds(S.lineup,0),sideIds(S.lineup,1)]) : null };
+}
+function gameSource(g){
+  return { rounds:g.rounds, date:g.played_on, logged:true,
+           names:[gameLabel(g,0), gameLabel(g,1)],
+           series: g.needs ? null : seriesRecord([g.side_a,g.side_b], g.id) };
+}
+function drawCard(src){
+  src=src||boardSource();
   var W=1080, P=64, GAP=28;
-  var rounds=S.rounds;
-  var names=[boardLabel(0)||'Pair 1', boardLabel(1)||'Pair 2'];
+  var rounds=src.rounds;
+  var names=[src.names[0]||'Pair 1', src.names[1]||'Pair 2'];
   var totals=[sum(rounds,0),sum(rounds,1)];
   var first=[hitRound(rounds,0),hitRound(rounds,1)];
   var hits=[ totals[0]>=TARGET?first[0]:null, totals[1]>=TARGET?first[1]:null ];
   var cw=(W-P*2-GAP)/2;
-  var ser=seriesRecord();
+  var ser=src.series;
 
   var ra=0,rb=0,run=[];
   for(var j=0;j<rounds.length;j++){ ra+=rounds[j][0]; rb+=rounds[j][1]; run.push([ra,rb]); }
@@ -1598,7 +1624,7 @@ function drawCard(){
   var title='BUKHARA', tx=P;
   for(var i=0;i<title.length;i++){ x.fillText(title[i],tx,96); tx+=x.measureText(title[i]).width+11; }
   x.fillStyle=C.muted; x.font="500 26px "+MONO; x.textAlign='right';
-  x.fillText(fmtDay(S.date),W-P,96); x.textAlign='left';
+  x.fillText(fmtDay(src.date),W-P,96); x.textAlign='left';
 
   var scale=Math.max(TARGET*1.12, Math.max(totals[0],totals[1])*1.08);
   for(var t=0;t<2;t++){
@@ -1696,7 +1722,7 @@ function drawCard(){
     // as though a game went missing.
     x.fillStyle=C.muted; x.font="500 20px "+MONO;
     x.fillText('THESE PAIRS · '+ser.n+' GAME'+(ser.n===1?'':'S')+
-               (ser.ties?' · '+ser.ties+' TIED':''),P,yy2+20);
+               (ser.ties?' · '+ser.ties+' TIED':'')+(src.logged?'':' BEFORE THIS ONE'),P,yy2+20);
     yy2+=40;
     x.fillStyle=C.surface; rr(x,P,yy2,W-P*2,120,20); x.fill();
     x.strokeStyle=C.line; x.lineWidth=2; rr(x,P,yy2,W-P*2,120,20); x.stroke();
@@ -1712,17 +1738,19 @@ function drawCard(){
   }
 
   x.fillStyle=C.dim||C.muted; x.font="500 20px "+MONO;
-  x.fillText(rounds.length?('AFTER '+rounds.length+' ROUND'+(rounds.length===1?'':'S')):'NEW GAME',P,H-40);
+  var nr=rounds.length+' ROUND'+(rounds.length===1?'':'S');
+  x.fillText(!rounds.length?'NEW GAME':(src.logged?'FINAL · '+nr:'AFTER '+nr),P,H-40);
   return cv;
 }
 
-function shareCard(){
+function shareCard(src){
+  if(!src || src.rounds===undefined) src=boardSource();
   var go=function(){
     var cv;
-    try { cv=drawCard(); } catch(e){ toast('Couldn’t draw the image'); return; }
+    try { cv=drawCard(src); } catch(e){ toast('Couldn’t draw the image'); return; }
     cv.toBlob(function(blob){
       if(!blob){ toast('Couldn’t make the image'); return; }
-      var name='bukhara-'+new Date().toISOString().slice(0,10)+'.png';
+      var name='bukhara-'+(src.date||todayISO())+'.png';
       var file=null;
       try { file=new File([blob],name,{type:'image/png'}); } catch(e){}
       if(file && navigator.canShare && navigator.canShare({files:[file]})){
@@ -1796,7 +1824,7 @@ function resetSigns(){
 $('add').addEventListener('click',addRound);
 $('players').addEventListener('click',function(){ openPicker('board'); });
 $('gamedate').addEventListener('change',function(){
-  if(this.value){ S.date=this.value; save(false); livePut(false); }
+  if(this.value){ S.date=this.value; S.datePicked=true; save(false); livePut(false); }
 });
 $('bannerack').addEventListener('click',function(){
   S.acked[Number(this.dataset.team)]=true; save(false); renderGame();
@@ -1854,7 +1882,7 @@ function armConfirm(btn,label,run){
 armConfirm($('finish'),'Tap again to log it',finishGame);
 armConfirm($('discard'),'Tap again to discard',function(){
   livePut(true);
-  S.rounds=[]; S.acked=[false,false]; S.date=todayISO(); S.gameId=null; save(true); renderAll();
+  S.rounds=[]; S.acked=[false,false]; S.date=todayISO(); S.datePicked=false; S.gameId=null; save(true); renderAll();
 });
 armConfirm($('wipe'),'Tap again to clear this phone',function(){
   [K,SNAPK,BOOKK,CODEK].forEach(lsDel);
@@ -1863,8 +1891,8 @@ armConfirm($('wipe'),'Tap again to clear this phone',function(){
   renderAll(); showView('game'); paintStatus(); toast('This phone is cleared');
 });
 
-$('share').addEventListener('click',shareCard);
-$('share2').addEventListener('click',shareCard);
+$('share').addEventListener('click',function(){ shareCard(); });
+$('share2').addEventListener('click',function(){ shareCard(); });
 $('export').addEventListener('click',download);
 $('import').addEventListener('click',function(){ $('importfile').click(); });
 $('importfile').addEventListener('change',function(){
@@ -1923,7 +1951,7 @@ function reopenGame(id){
   if(S.rounds.length){ toast('Log or discard the game on the board first'); return; }
   if(g.needs){ toast('Pick this game’s players first'); return; }
   S.rounds=g.rounds.map(function(r){ return [r[0],r[1]]; });
-  S.date=g.played_on||todayISO();
+  S.date=g.played_on||todayISO(); S.datePicked=true;
   S.lineup=g.side_a.concat(g.side_b);
   S.gameId=g.id;
   S.acked=[false,false];
@@ -1942,6 +1970,8 @@ $('view-history').addEventListener('click',function(e){
   var open=t.closest('[data-open]');
   if(open){ var oid=open.dataset.open;
     disarm(); openGame = openGame===oid ? null : oid; renderHistory(); return; }
+  var shg=t.closest('[data-shareg]');
+  if(shg){ var sg=B.games[shg.dataset.shareg]; if(sg) shareCard(gameSource(sg)); return; }
   var ep=t.closest('[data-editp]');
   if(ep){ openPicker(ep.dataset.editp); return; }
   var re=t.closest('[data-reopen]');
@@ -2079,7 +2109,9 @@ paintStatus();
 sync().then(liveLoop);
 window.addEventListener('online',function(){ sync(); liveLoop(); });
 window.addEventListener('offline',function(){ net='down'; paintStatus(); });
-document.addEventListener('visibilitychange',function(){ if(!document.hidden){ sync(); liveLoop(); } });
+document.addEventListener('visibilitychange',function(){ if(!document.hidden){
+  var was=S.date; freshDate(); if(S.date!==was){ save(false); renderGame(); }
+  sync(); liveLoop(); } });
 setInterval(function(){ if(!document.hidden) sync(); }, 60000);
 
 if('serviceWorker' in navigator){
