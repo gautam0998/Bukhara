@@ -267,3 +267,185 @@ revoke execute on function public.bk_live_put(text, text, bigint, text[], jsonb,
   public.bk_live_get(text), public.bk_ping() from public, anon, authenticated;
 grant execute on function public.bk_live_put(text, text, bigint, text[], jsonb, date, boolean),
   public.bk_live_get(text), public.bk_ping() to anon;
+-- ---- Added 2026-12-17: shared tables, so several phones score one game at once ----
+--
+-- A "table" is the game being scored, online. Any phone with the family code can join it
+-- and add rounds. Rounds are rows with a stable key; a phone can enter both pairs' scores
+-- (a whole round) or only its own pair's (one side), which fills the earliest round still
+-- waiting for that side. Every change is an op with a key made on the phone, so an op
+-- that is sent twice (a reply lost to bad signal) is only applied once.
+create table public.tables(
+  game_id    bigint primary key,
+  lineup     text[] check (lineup is null or array_length(lineup,1) = 4),
+  names      text[] not null default array['',''] check (array_length(names,1) = 2),
+  played_on  date,
+  ended      boolean not null default false,
+  seen       jsonb not null default '{}',
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create table public.table_rounds(
+  id      bigserial primary key,
+  game_id bigint not null references public.tables(game_id) on delete cascade,
+  key     text not null unique check (length(key) between 1 and 64),
+  a       int check (a between -100000 and 100000),
+  b       int check (b between -100000 and 100000),
+  check (a is not null or b is not null)
+);
+create index table_rounds_game on public.table_rounds(game_id, id);
+create table public.table_ops(
+  key      text primary key check (length(key) between 1 and 64),
+  game_id  bigint not null references public.tables(game_id) on delete cascade,
+  round_id bigint
+);
+alter table public.tables       enable row level security;
+alter table public.table_rounds enable row level security;
+alter table public.table_ops    enable row level security;
+revoke all on public.tables, public.table_rounds, public.table_ops from anon, authenticated;
+
+-- The whole state of one table, as the phones read it.
+create function public.bk_table_state(p_game bigint) returns jsonb
+language sql stable security definer set search_path = public as $$
+  select jsonb_build_object('ok', true, 'now', now(),
+    'table', jsonb_build_object('game_id', t.game_id, 'lineup', t.lineup, 'names', t.names,
+       'played_on', t.played_on, 'ended', t.ended, 'updated_at', t.updated_at,
+       'phones', (select count(*) from jsonb_each_text(t.seen) e
+                  where e.value::timestamptz > now() - interval '40 seconds')),
+    'rounds', coalesce((select jsonb_agg(jsonb_build_object('k', r.key, 'a', r.a, 'b', r.b) order by r.id)
+                        from table_rounds r where r.game_id = t.game_id), '[]'))
+  from tables t where t.game_id = p_game;
+$$;
+
+-- One call does everything: p_meta (optional) creates or updates the table; p_ops
+-- (in order) are add / set / del; the answer is the table as it now stands.
+--   meta: {lineup:[4 ids], names:[2], played_on, rounds:[{k,a,b}] (replaces all), ended}
+--   add:  {op:'add', key, a, b}   both given: a new round. One given: fills that side
+--                                 in the earliest round missing it, else a new round.
+--   set:  {op:'set', key, side:'a'|'b', v}   key is the round's key or the add's key
+--   del:  {op:'del', key}
+-- Ops sent to a table that has ended are dropped; the answer says ended.
+create function public.bk_table(p_code text, p_game bigint, p_device text, p_meta jsonb, p_ops jsonb)
+returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare s text := bk_code_ok(p_code); t record; o jsonb; r jsonb; rid bigint; va int; vb int;
+        side text; n int; dropped int := 0;
+begin
+  if s <> 'ok' then return jsonb_build_object('ok', false, 'error', s); end if;
+  if p_device is null or length(p_device) not between 1 and 64 then
+    return jsonb_build_object('ok', false, 'error', 'bad_device');
+  end if;
+  if p_ops is not null and (jsonb_typeof(p_ops) <> 'array' or jsonb_array_length(p_ops) > 200) then
+    return jsonb_build_object('ok', false, 'error', 'bad_ops');
+  end if;
+
+  if p_meta is not null and jsonb_typeof(p_meta) = 'object' then
+    insert into tables(game_id) values (p_game) on conflict do nothing;
+    perform 1 from tables where game_id = p_game for update;
+    if p_meta ? 'lineup' and jsonb_typeof(p_meta->'lineup') = 'array'
+       and jsonb_array_length(p_meta->'lineup') = 4 then
+      update tables set lineup = array(select jsonb_array_elements_text(p_meta->'lineup'))
+       where game_id = p_game;
+    end if;
+    if p_meta ? 'names' and jsonb_typeof(p_meta->'names') = 'array'
+       and jsonb_array_length(p_meta->'names') = 2 then
+      update tables set names = array(select left(x, 140) from jsonb_array_elements_text(p_meta->'names') x)
+       where game_id = p_game;
+    end if;
+    if p_meta ? 'played_on' and (p_meta->>'played_on') ~ '^\d{4}-\d{2}-\d{2}$' then
+      update tables set played_on = (p_meta->>'played_on')::date where game_id = p_game;
+    end if;
+    if p_meta ? 'ended' then
+      update tables set ended = coalesce((p_meta->>'ended')::boolean, false) where game_id = p_game;
+    end if;
+    if p_meta ? 'rounds' and jsonb_typeof(p_meta->'rounds') = 'array'
+       and jsonb_array_length(p_meta->'rounds') <= 500 then
+      delete from table_rounds where game_id = p_game;
+      delete from table_ops where game_id = p_game;
+      for r in select * from jsonb_array_elements(p_meta->'rounds') loop
+        if (r->>'a') is null and (r->>'b') is null then continue; end if;
+        insert into table_rounds(game_id, key, a, b)
+        values (p_game, r->>'k', (r->>'a')::int, (r->>'b')::int)
+        on conflict (key) do nothing;
+      end loop;
+    end if;
+  end if;
+
+  select * into t from tables where game_id = p_game for update;
+  if not found then return jsonb_build_object('ok', false, 'error', 'no_table'); end if;
+
+  update tables set seen = coalesce((select jsonb_object_agg(e.key, e.value) from jsonb_each_text(seen) e
+                                     where e.value::timestamptz > now() - interval '10 minutes'), '{}')
+                           || jsonb_build_object(p_device, now()),
+                    updated_at = case when p_meta is not null or coalesce(jsonb_array_length(p_ops),0) > 0
+                                      then now() else updated_at end
+   where game_id = p_game;
+
+  for o in select * from jsonb_array_elements(coalesce(p_ops, '[]')) loop
+    if t.ended then
+      dropped := dropped + 1; continue;
+    end if;
+    if (o->>'key') is null or length(o->>'key') > 64 then continue; end if;
+    if o->>'op' = 'add' then
+      if exists (select 1 from table_ops where key = o->>'key') then continue; end if;
+      va := (o->>'a')::int; vb := (o->>'b')::int;
+      if va is null and vb is null then continue; end if;
+      if abs(coalesce(va,0)) > 100000 or abs(coalesce(vb,0)) > 100000 then continue; end if;
+      select count(*) into n from table_rounds where game_id = p_game;
+      rid := null;
+      if va is null then
+        select id into rid from table_rounds where game_id = p_game and b is null order by id limit 1;
+        if rid is not null then update table_rounds set b = vb where id = rid; end if;
+      elsif vb is null then
+        select id into rid from table_rounds where game_id = p_game and a is null order by id limit 1;
+        if rid is not null then update table_rounds set a = va where id = rid; end if;
+      end if;
+      if rid is null then
+        if n >= 500 then continue; end if;
+        insert into table_rounds(game_id, key, a, b) values (p_game, o->>'key', va, vb)
+        on conflict (key) do nothing returning id into rid;
+      end if;
+      insert into table_ops(key, game_id, round_id) values (o->>'key', p_game, rid) on conflict do nothing;
+    elsif o->>'op' in ('set', 'del') then
+      select id into rid from table_rounds where game_id = p_game and key = o->>'key';
+      if rid is null then
+        select round_id into rid from table_ops where game_id = p_game and key = o->>'key';
+      end if;
+      if rid is null then continue; end if;
+      if o->>'op' = 'del' then
+        delete from table_rounds where id = rid;
+      else
+        side := o->>'side';
+        if (o->>'v') is null or abs((o->>'v')::int) > 100000 then continue; end if;
+        if side = 'a' then update table_rounds set a = (o->>'v')::int where id = rid;
+        elsif side = 'b' then update table_rounds set b = (o->>'v')::int where id = rid; end if;
+      end if;
+    end if;
+  end loop;
+
+  return bk_table_state(p_game) || jsonb_build_object('dropped', dropped);
+end $$;
+
+-- Tables still being played (not ended, changed in the last 12 hours), newest first.
+-- Also tidies up: ended tables go after 2 days, abandoned ones after 30.
+create function public.bk_tables(p_code text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare s text := bk_code_ok(p_code);
+begin
+  if s <> 'ok' then return jsonb_build_object('ok', false, 'error', s); end if;
+  delete from tables where (ended and updated_at < now() - interval '2 days')
+                        or updated_at < now() - interval '30 days';
+  return jsonb_build_object('ok', true, 'now', now(), 'tables',
+    coalesce((select jsonb_agg(x.j order by x.u desc) from (
+      select t.updated_at u, jsonb_build_object('game_id', t.game_id, 'lineup', t.lineup, 'names', t.names,
+        'played_on', t.played_on, 'updated_at', t.updated_at,
+        'phones', (select count(*) from jsonb_each_text(t.seen) e
+                   where e.value::timestamptz > now() - interval '40 seconds'),
+        'rounds', coalesce((select jsonb_agg(jsonb_build_object('k', r.key, 'a', r.a, 'b', r.b) order by r.id)
+                            from table_rounds r where r.game_id = t.game_id), '[]')) j
+      from tables t where not t.ended and t.updated_at > now() - interval '12 hours') x), '[]'));
+end $$;
+
+revoke execute on function public.bk_table_state(bigint),
+  public.bk_table(text, bigint, text, jsonb, jsonb), public.bk_tables(text)
+  from public, anon, authenticated;
+grant execute on function public.bk_table(text, bigint, text, jsonb, jsonb), public.bk_tables(text) to anon;
