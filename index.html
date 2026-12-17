@@ -175,13 +175,11 @@ h1{font-family:var(--display);font-weight:800;font-size:25px;letter-spacing:.06e
 
 /* ---- the score pad ---- */
 /* A ruled score pad. The blue rules run edge to edge; the red margin (a double line,
-   as on a real pad) is drawn over them from just under the binding to the bottom, with
+   as on a real pad) is drawn over them from top to bottom, with
    the round numbers right-aligned in the gutter and a clear gap before it. */
-.pad{border-radius:6px 6px 14px 14px;padding:14px 14px 8px 56px;position:relative;}
-.pad::after{content:'';position:absolute;top:6px;bottom:0;left:40px;width:4px;pointer-events:none;
+.pad{border-radius:14px;padding:14px 14px 8px 56px;position:relative;}
+.pad::after{content:'';position:absolute;top:0;bottom:0;left:40px;width:4px;pointer-events:none;
   border-left:1.5px solid rgba(184,31,43,.5);border-right:1px solid rgba(184,31,43,.3);}
-.pad::before{content:'';position:absolute;left:0;right:0;top:-6px;height:12px;border-radius:6px 6px 0 0;
-  background:repeating-linear-gradient(90deg,transparent 0 10px,rgba(0,0,0,.28) 10px 14px),#3A2A1C;}
 .pad.empty{padding:28px 18px;}
 .thead,.trow{display:grid;grid-template-columns:1fr 1fr 26px;gap:8px;align-items:center;position:relative;}
 .thead{padding-bottom:9px;border-bottom:1.5px solid rgba(29,26,22,.35);align-items:end;}

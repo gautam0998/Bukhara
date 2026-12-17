@@ -151,7 +151,7 @@ Everything is in `index.html`:
 - Team names: editable in the app, tap them.
 - Number of restore points: `var MAXSNAP = 20;`
 
-After editing, bump the cache name in `sw.js` (`bukhara-v11` → `bukhara-v12`) so phones
+After editing, bump the cache name in `sw.js` (`bukhara-v12` → `bukhara-v13`) so phones
 pick up the new version instead of serving the cached old one.
 
 The poster used to end with four stat boxes and the last six games, controlled by
