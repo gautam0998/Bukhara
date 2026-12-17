@@ -174,9 +174,12 @@ h1{font-family:var(--display);font-weight:800;font-size:25px;letter-spacing:.06e
 #add:active:not(:disabled),.solidbtn:active:not(:disabled){transform:translateY(1px);}
 
 /* ---- the score pad ---- */
-.pad{border-radius:6px 6px 14px 14px;padding:14px 14px 8px 46px;position:relative;
-  background-image:linear-gradient(90deg,transparent 33px,rgba(184,31,43,.35) 33px,rgba(184,31,43,.35) 34px,transparent 34px),
-    linear-gradient(170deg,#FCF8EE 0%,var(--paper) 55%,#EFE7D3 100%);}
+/* A ruled score pad. The blue rules run edge to edge; the red margin (a double line,
+   as on a real pad) is drawn over them from just under the binding to the bottom, with
+   the round numbers right-aligned in the gutter and a clear gap before it. */
+.pad{border-radius:6px 6px 14px 14px;padding:14px 14px 8px 56px;position:relative;}
+.pad::after{content:'';position:absolute;top:6px;bottom:0;left:40px;width:4px;pointer-events:none;
+  border-left:1.5px solid rgba(184,31,43,.5);border-right:1px solid rgba(184,31,43,.3);}
 .pad::before{content:'';position:absolute;left:0;right:0;top:-6px;height:12px;border-radius:6px 6px 0 0;
   background:repeating-linear-gradient(90deg,transparent 0 10px,rgba(0,0,0,.28) 10px 14px),#3A2A1C;}
 .pad.empty{padding:28px 18px;}
@@ -184,10 +187,14 @@ h1{font-family:var(--display);font-weight:800;font-size:25px;letter-spacing:.06e
 .thead{padding-bottom:9px;border-bottom:1.5px solid rgba(29,26,22,.35);align-items:end;}
 .thead span{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;
   color:var(--muted);text-align:right;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.thead .rn,.trow .rn{position:absolute;left:-40px;width:28px;text-align:right;}
+.thead .rn,.trow .rn{position:absolute;left:-52px;width:28px;text-align:right;}
 .thead .rn{bottom:9px;}
-.trow{padding:10px 0;border-bottom:1px solid rgba(70,110,170,.22);}
-.trow:last-child{border-bottom:0;}
+.trow{padding:10px 0;}
+.thead{border-bottom:0;}
+.thead::after,.trow::after{content:'';position:absolute;left:-56px;right:-14px;bottom:0;height:1px;
+  background:rgba(70,110,170,.24);pointer-events:none;}
+.thead::after{height:1.5px;background:rgba(29,26,22,.3);}
+.trow:last-child::after{display:none;}
 .rn{font-family:var(--mono);font-size:11.5px;color:var(--muted);}
 .cell{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;}
 .score{font-size:17px;font-weight:600;cursor:pointer;padding:2px 7px;margin:-2px -7px;
@@ -1941,7 +1948,8 @@ function drawCard(){
 
   if(tableY!==null){
     shadowed(function(){ x.fillStyle=C.paper; rr(x,P-24,tableY-46,W-P*2+48,tableH+46,18); x.fill(); });
-    x.fillStyle='rgba(184,31,43,.35)'; x.fillRect(P+44,tableY-46,2,tableH+46);
+    x.fillStyle='rgba(184,31,43,.5)'; x.fillRect(P+44,tableY-46,3,tableH+46);
+    x.fillStyle='rgba(184,31,43,.3)'; x.fillRect(P+52,tableY-46,2,tableH+46);
     var colX=[P+cw*0.95,W-P];
     x.font="500 21px "+MONO; x.fillStyle=C.inkmuted; x.fillText('RD',P,tableY);
     for(var c2=0;c2<2;c2++){
@@ -1950,7 +1958,7 @@ function drawCard(){
     }
     x.textAlign='left';
     x.strokeStyle='rgba(29,26,22,.4)'; x.lineWidth=2;
-    x.beginPath(); x.moveTo(P,tableY+22); x.lineTo(W-P,tableY+22); x.stroke();
+    x.beginPath(); x.moveTo(P-24,tableY+22); x.lineTo(W-P+24,tableY+22); x.stroke();
     for(var k=0;k<rounds.length;k++){
       var yy=tableY+22+84*(k+1)-26;
       x.fillStyle=C.inkmuted; x.font="500 24px "+MONO; x.fillText(String(k+1),P,yy);
@@ -1963,7 +1971,7 @@ function drawCard(){
         x.textAlign='left';
       }
       x.strokeStyle=C.rule; x.lineWidth=1.5;
-      x.beginPath(); x.moveTo(P,yy+44); x.lineTo(W-P,yy+44); x.stroke();
+      if(k<rounds.length-1){ x.beginPath(); x.moveTo(P-24,yy+44); x.lineTo(W-P+24,yy+44); x.stroke(); }
     }
   }
 
