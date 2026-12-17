@@ -107,8 +107,8 @@ h1{font-family:var(--display);font-weight:800;font-size:25px;letter-spacing:.06e
 .card .pip{position:absolute;font-family:var(--display);font-size:15px;line-height:1;color:var(--t);}
 .card .pip.tl{top:11px;right:12px;}
 .card .pip.br{bottom:10px;right:12px;transform:rotate(180deg);opacity:.35;}
-.card .ghost{position:absolute;right:-14px;bottom:-34px;font-size:120px;line-height:1;color:var(--t);
-  opacity:.06;pointer-events:none;font-family:var(--display);}
+.card .ghost{position:absolute;right:-16px;bottom:-30px;font-size:104px;line-height:1;color:var(--t);
+  opacity:.045;pointer-events:none;font-family:var(--display);}
 .card.s0{--t:var(--cardred);} .card.s1{--t:var(--ink);}
 .card.hit{box-shadow:0 0 0 2px var(--brass),0 0 0 5px rgba(228,185,91,.25),0 14px 28px -10px rgba(0,0,0,.55);}
 .tlabel{font-size:12.5px;font-weight:600;margin:0 22px 8px 0;white-space:nowrap;overflow:hidden;
@@ -346,6 +346,11 @@ button.prow{width:100%;background:none;border-left:0;border-right:0;border-top:0
 .chip::after,.link::after,button.prow::after{content:'';position:absolute;left:0;right:0;top:50%;height:44px;transform:translateY(-50%);}
 .link,button.prow{position:relative;}
 .suit0{color:var(--t0);} .suit1{color:var(--t1);}
+/* Suits are drawn, not typed: phones' fonts draw ♥ and ♠ at different sizes. */
+.sv{width:.82em;height:.82em;fill:currentColor;vertical-align:-.08em;display:inline-block;}
+.card .pip .sv,.card .ghost .sv,.brandmark .sv{width:1em;height:1em;vertical-align:top;}
+.empty .suits .sv{margin:0 .18em;}
+.linkbox{display:block;width:100%;background:var(--pocket2);border:1px solid var(--line2);border-radius:11px;color:var(--bone);font-family:var(--mono);font-size:13px;padding:13px 12px;margin-bottom:8px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all;}
 </style>
 </head>
 <body>
@@ -353,7 +358,7 @@ button.prow{width:100%;background:none;border-left:0;border-right:0;border-top:0
 
   <header>
     <div class="brand">
-      <span class="brandmark" aria-hidden="true"><i>&hearts;&#xFE0E;</i><i>&spades;</i></span>
+      <span class="brandmark" aria-hidden="true"><i><svg class="sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></i><i><svg class="sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C9 7 4 9.2 4 14c0 2.2 1.8 4 4 4 1.1 0 2.1-.5 3-1.4-.4 2.1-1.4 3.6-3 4.4h8c-1.6-.8-2.6-2.3-3-4.4.9.9 1.9 1.4 3 1.4 2.2 0 4-1.8 4-4 0-4.8-5-7-8-12z"/></svg></i></span>
       <div><h1>Bukhara</h1><span class="sub">Score table</span></div>
     </div>
     <span class="countchip" id="gamecount">0 games</span>
@@ -364,7 +369,7 @@ button.prow{width:100%;background:none;border-left:0;border-right:0;border-top:0
     <button class="tab" role="tab" aria-selected="false" data-view="history">History</button>
     <button class="tab" role="tab" aria-selected="false" data-view="stats">Stats</button>
     <button class="tab" role="tab" aria-selected="false" data-view="people">People</button>
-    <button class="tab" role="tab" aria-selected="false" data-view="backup">Backup</button>
+    <button class="tab" role="tab" aria-selected="false" data-view="backup">Settings</button>
   </div>
 
   <div class="status ok" id="status"><span class="dot"></span><span id="statustext">Saved</span></div>
@@ -379,14 +384,14 @@ button.prow{width:100%;background:none;border-left:0;border-right:0;border-top:0
     <div id="tablebar"></div>
     <div class="teams">
       <div class="card paper s0" id="card0">
-        <span class="pip tl" aria-hidden="true">&hearts;&#xFE0E;</span><span class="ghost" aria-hidden="true">&hearts;&#xFE0E;</span>
+        <span class="pip tl"><svg class="sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></span><span class="ghost"><svg class="sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></span>
         <div class="tlabel" id="name0"></div>
         <div class="total" id="total0">0</div>
         <div class="rail"><div class="fill" id="fill0"></div><div class="mark" id="mark0"></div></div>
         <div class="cfoot"><span id="foot0">1000 to go</span><span>1000</span></div>
       </div>
       <div class="card paper s1" id="card1">
-        <span class="pip tl" aria-hidden="true">&spades;</span><span class="ghost" aria-hidden="true">&spades;</span>
+        <span class="pip tl"><svg class="sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C9 7 4 9.2 4 14c0 2.2 1.8 4 4 4 1.1 0 2.1-.5 3-1.4-.4 2.1-1.4 3.6-3 4.4h8c-1.6-.8-2.6-2.3-3-4.4.9.9 1.9 1.4 3 1.4 2.2 0 4-1.8 4-4 0-4.8-5-7-8-12z"/></svg></span><span class="ghost"><svg class="sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C9 7 4 9.2 4 14c0 2.2 1.8 4 4 4 1.1 0 2.1-.5 3-1.4-.4 2.1-1.4 3.6-3 4.4h8c-1.6-.8-2.6-2.3-3-4.4.9.9 1.9 1.4 3 1.4 2.2 0 4-1.8 4-4 0-4.8-5-7-8-12z"/></svg></span>
         <div class="tlabel" id="name1"></div>
         <div class="total" id="total1">0</div>
         <div class="rail"><div class="fill" id="fill1"></div><div class="mark" id="mark1"></div></div>
@@ -408,8 +413,8 @@ button.prow{width:100%;background:none;border-left:0;border-right:0;border-top:0
       <div class="seatrow hidden" id="seatrow" role="group" aria-label="Which scores this phone enters">
         <span class="k">This phone enters</span>
         <button class="seat" data-seat="both">Both</button>
-        <button class="seat" data-seat="0" id="seat0">&hearts;&#xFE0E; only</button>
-        <button class="seat" data-seat="1" id="seat1">&spades; only</button>
+        <button class="seat" data-seat="0" id="seat0"><svg class="sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg> only</button>
+        <button class="seat" data-seat="1" id="seat1"><svg class="sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C9 7 4 9.2 4 14c0 2.2 1.8 4 4 4 1.1 0 2.1-.5 3-1.4-.4 2.1-1.4 3.6-3 4.4h8c-1.6-.8-2.6-2.3-3-4.4.9.9 1.9 1.4 3 1.4 2.2 0 4-1.8 4-4 0-4.8-5-7-8-12z"/></svg> only</button>
       </div>
       <div class="inrow">
         <div class="field">
@@ -454,6 +459,17 @@ button.prow{width:100%;background:none;border-left:0;border-right:0;border-top:0
 
   <!-- ============ BACKUP ============ -->
   <section id="view-backup" class="hidden">
+    <div class="bsec">
+      <div class="label">The app’s link</div>
+      <p>Send this to family so they can open Bukhara. On iPhone, open it in Safari, then
+         Share &rarr; Add to Home Screen.</p>
+      <div class="linkbox" id="applink"></div>
+      <div class="tools" style="margin-top:0">
+        <button class="btn solid" id="copylink">Copy link</button>
+        <button class="btn" id="sharelink">Share link</button>
+      </div>
+    </div>
+
     <div class="bsec">
       <div class="label">Online saving</div>
       <p id="onlinetext"></p>
@@ -673,6 +689,9 @@ function toast(msg){
 function setStatus(kind,text){
   var s=$('status'); s.className='status '+kind; $('statustext').textContent=text;
 }
+var SUIT=['<svg class="sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>','<svg class="sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C9 7 4 9.2 4 14c0 2.2 1.8 4 4 4 1.1 0 2.1-.5 3-1.4-.4 2.1-1.4 3.6-3 4.4h8c-1.6-.8-2.6-2.3-3-4.4.9.9 1.9 1.4 3 1.4 2.2 0 4-1.8 4-4 0-4.8-5-7-8-12z"/></svg>'];
+var SUITX={c:'<svg class="sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a4.2 4.2 0 0 0-4 5.5 4.2 4.2 0 1 0 2.4 7.7c-.3 2.4-1.3 4.6-3.4 5.8h10c-2.1-1.2-3.1-3.4-3.4-5.8A4.2 4.2 0 1 0 16 7.5 4.2 4.2 0 0 0 12 2z"/></svg>',d:'<svg class="sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 10-8 10-8-10z"/></svg>'};
+var SUITD=['M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z','M12 2C9 7 4 9.2 4 14c0 2.2 1.8 4 4 4 1.1 0 2.1-.5 3-1.4-.4 2.1-1.4 3.6-3 4.4h8c-1.6-.8-2.6-2.3-3-4.4.9.9 1.9 1.4 3 1.4 2.2 0 4-1.8 4-4 0-4.8-5-7-8-12z'];
 function colorOf(t){ return t===0 ? 'var(--t0)' : 'var(--t1)'; }
 function signColor(v,fallback){ return v<0 ? 'var(--neg)' : (fallback||'var(--bone)'); }
 function fmtSigned(v){ return v===null||v===undefined ? '–' : v<0 ? '−'+Math.abs(v) : String(v); }
@@ -989,7 +1008,7 @@ function paintStatus(){
     var g=k[0]==='g'&&B.games[k.slice(2)]; return !(g&&g.needs); }).length + B.merges.length +
     (S.table ? S.ops.length + (S.metaDirty?1:0) : 0) + S.ends.length;
   var rej=Object.keys(B.rejected).length;
-  if(!storageOK) return setStatus('bad','This browser is blocking storage — use Backup');
+  if(!storageOK) return setStatus('bad','This browser is blocking storage — use Settings');
   if(storageFull) return setStatus('bad','Phone storage full — download a backup file');
   if(codeProblem==='wrong') return setStatus('bad','The family code didn’t work — type it again');
   if(codeProblem==='locked') return setStatus('bad','Too many wrong codes were tried — online saving paused, try later');
@@ -1227,7 +1246,7 @@ function renderGame(){
     var lbl=boardLabel(t);
     $('name'+t).textContent = lbl || 'Pick players';
     $('name'+t).className = 'tlabel'+(lbl?'':' none');
-    $('flabel'+t).textContent = (t===0?'\u2665\uFE0E ':'♠ ')+(lbl || (t===0?'Pair 1':'Pair 2'));
+    $('flabel'+t).innerHTML = SUIT[t]+' '+esc(lbl || (t===0?'Pair 1':'Pair 2'));
     $('total'+t).textContent=fmtSigned(totals[t]);
     $('total'+t).style.color=signColor(totals[t],colorOf(t));
     $('fill'+t).style.width=Math.max(0,Math.min(100,(totals[t]/scale)*100))+'%';
@@ -1272,8 +1291,8 @@ function renderGame(){
   $('players').className = 'btn'+(S.lineup?'':' solid');
 
   var waiting = tgt.open ? (tgt.have[0]===null&&tgt.have[1]===null ? '' :
-    ' · waiting for '+(tgt.have[0]===null?'\u2665\uFE0E':'♠')) : '';
-  $('roundlabel').textContent='Round '+(tgt.idx+1)+waiting;
+    ' · waiting for '+(tgt.have[0]===null?SUIT[0]:SUIT[1])) : '';
+  $('roundlabel').innerHTML='Round '+(tgt.idx+1)+waiting;
   $('gamedate').value=S.date;
   var n=liveGames().length;
   $('gamecount').textContent=plural(n,'game')+(code()?'':' on this phone');
@@ -1284,7 +1303,7 @@ function renderGame(){
   var html='';
   if(S.rounds.length===0){
     $('rounds').className='';
-    html='<div class="empty"><span class="suits">&spades; <span class="r">&hearts;&#xFE0E;</span> &clubs; <span class="r">&diams;</span></span>'+
+    html='<div class="empty"><span class="suits">'+SUIT[1]+'<span class="r">'+SUIT[0]+'</span>'+SUITX.c+'<span class="r">'+SUITX.d+'</span></span>'+
          'One score per pair, per round.<br>Totals build up until a pair reaches 1000.'+
          (code()?'<br>Other phones with the family code can join and score too.':'')+'</div>';
   } else {
@@ -1300,8 +1319,8 @@ function renderGame(){
 function padHtml(rows, gid, names){
   names=names||[boardLabel(0)||'Pair 1', boardLabel(1)||'Pair 2'];
   var h='<div class="thead"><span class="rn">Rd</span>'+
-        '<span style="color:var(--t0)">&hearts;&#xFE0E; '+esc(names[0])+'</span>'+
-        '<span style="color:var(--t1)">&spades; '+esc(names[1])+'</span><span></span></div>';
+        '<span style="color:var(--t0)">'+SUIT[0]+' '+esc(names[0])+'</span>'+
+        '<span style="color:var(--t1)">'+SUIT[1]+' '+esc(names[1])+'</span><span></span></div>';
   var ra=0, rb=0, run=[];
   rows.forEach(function(r){ ra+=r.a||0; rb+=r.b||0; run.push([ra,rb]); });
   var g=gid!==null ? ' data-gid="'+gid+'"' : '';
@@ -1382,8 +1401,8 @@ function renderNotes(){
     var r=(l.rounds||[]).map(function(x){ return [x.a,x.b]; });
     var nm=Array.isArray(l.names)?l.names:['Pair 1','Pair 2'];
     h+='<div class="note live"><span><span class="livedot"></span><b>At the table now</b> &middot; '+
-       '<span class="suit0">&hearts;&#xFE0E;</span> '+esc(nm[0]||'Pair 1')+' <b class="mono" style="color:var(--bone)">'+fmtSigned(sum(r,0))+'&ndash;'+fmtSigned(sum(r,1))+'</b> '+
-       '<span class="suit1">&spades;</span> '+esc(nm[1]||'Pair 2')+
+       '<span class="suit0">'+SUIT[0]+'</span> '+esc(nm[0]||'Pair 1')+' <b class="mono" style="color:var(--bone)">'+fmtSigned(sum(r,0))+'&ndash;'+fmtSigned(sum(r,1))+'</b> '+
+       '<span class="suit1">'+SUIT[1]+'</span> '+esc(nm[1]||'Pair 2')+
        '<span class="mono" style="display:block;margin-top:3px">Round '+(r.length||1)+' &middot; '+ago(l.updated_at)+'</span></span>'+
        '<button class="btn solid" data-join="'+i+'">Join</button></div>';
   });
@@ -1417,8 +1436,8 @@ function renderPicker(){
       '&rdquo; against &ldquo;'+esc(g.old[1])+'&rdquo;.</p>';
   } else h+='<div class="label">Who’s playing</div>';
   h+='<div class="pairs">'+
-     '<div class="card paper s0"><span class="pip tl">&hearts;&#xFE0E;</span><div class="label" style="color:var(--t0);margin-bottom:6px">Pair 1</div>'+slot(0)+slot(1)+'</div>'+
-     '<div class="card paper s1"><span class="pip tl">&spades;</span><div class="label" style="color:var(--t1);margin-bottom:6px">Pair 2</div>'+slot(2)+slot(3)+'</div></div>';
+     '<div class="card paper s0"><span class="pip tl">'+SUIT[0]+'</span><div class="label" style="color:var(--t0);margin-bottom:6px">Pair 1</div>'+slot(0)+slot(1)+'</div>'+
+     '<div class="card paper s1"><span class="pip tl">'+SUIT[1]+'</span><div class="label" style="color:var(--t1);margin-bottom:6px">Pair 2</div>'+slot(2)+slot(3)+'</div></div>';
   h+='<div class="tools" style="margin:0 0 18px"><button class="btn" data-pk="swap"'+(ps.length<4?' disabled':'')+'>Swap partners</button>'+
      '<button class="btn" data-pk="clear">Clear</button></div>';
   h+='<div class="label">Players</div><div class="chips">';
@@ -1426,7 +1445,7 @@ function renderPicker(){
   shown.forEach(function(p){
     var at=ps.indexOf(p.id), cls=at<0?'':(at<2?' g':' j');
     h+='<button class="chip'+cls+(p.hidden?' hid':'')+'" data-pp="'+esc(p.id)+'"><span class="cn">'+esc(p.name)+'</span>'+
-       (at>=0?'<span class="tag" style="color:'+(at<2?'var(--cardred)':'var(--ink)')+'">'+(at<2?'&hearts;&#xFE0E; Pair 1':'&spades; Pair 2')+'</span>':'')+'</button>';
+       (at>=0?'<span class="tag" style="color:'+(at<2?'var(--cardred)':'var(--ink)')+'">'+(at<2?SUIT[0]+' Pair 1':SUIT[1]+' Pair 2')+'</span>':'')+'</button>';
   });
   if(!pick.adding) h+='<button class="chip new" data-pk="new">+ New player</button>';
   h+='</div>';
@@ -1505,7 +1524,7 @@ function renderHistory(){
        esc(g.played_on||'')+'" aria-label="Date of game '+(i+1)+'"></div>';
     for(var t=0;t<2;t++){
       h+='<div class="bar-row">'+
-         '<span class="bname" style="color:'+colorOf(t)+'">'+(t===0?'&hearts;&#xFE0E; ':'&spades; ')+esc(gameLabel(g,t))+'</span>'+
+         '<span class="bname" style="color:'+colorOf(t)+'">'+SUIT[t]+' '+esc(gameLabel(g,t))+'</span>'+
          '<div class="track"><div class="bar" style="width:'+
          Math.max(0,(f[t]/peak)*100)+'%;background:'+colorOf(t)+'"></div></div>'+
          '<span class="bval" style="color:'+colorOf(t)+'">'+fmtSigned(f[t])+
@@ -1620,9 +1639,9 @@ function renderStats(){
   });
   h+='<div class="label" style="margin-top:20px">Pair against pair</div>';
   st.vs.forEach(function(v){
-    h+='<div class="h2h"><div class="row"><span style="color:var(--t0)">&hearts;&#xFE0E; '+esc(pairLabel(v.a))+'</span>'+
+    h+='<div class="h2h"><div class="row"><span style="color:var(--t0)">'+SUIT[0]+' '+esc(pairLabel(v.a))+'</span>'+
        '<span class="sc">'+v.aw+'&ndash;'+v.bw+'</span></div>'+
-       '<div class="row" style="margin-top:4px"><span style="color:var(--t1)">&spades; '+esc(pairLabel(v.b))+'</span>'+
+       '<div class="row" style="margin-top:4px"><span style="color:var(--t1)">'+SUIT[1]+' '+esc(pairLabel(v.b))+'</span>'+
        '<span class="mono">'+plural(v.games,'game')+(v.ties?' &middot; '+v.ties+' tied':'')+'</span></div></div>';
   });
   el.innerHTML=h;
@@ -1737,6 +1756,7 @@ function download(){
   toast('Backup file saved');
 }
 function renderBackup(){
+  $('applink').textContent=appLink();
   $('exporttext').value=JSON.stringify(backupData());
   $('lastexport').textContent = S.lastExport ? 'Last file backup: '+fmtWhen(S.lastExport) : 'No file backup yet.';
   $('onlinetext').textContent = code()
@@ -1862,6 +1882,10 @@ function drawCard(){
   var bg=x.createRadialGradient(W/2,-H*0.1,40,W/2,H*0.4,Math.max(W,H));
   bg.addColorStop(0,C.felthi); bg.addColorStop(0.45,C.felt); bg.addColorStop(1,C.feltlo);
   x.fillStyle=bg; x.fillRect(0,0,W,H);
+  function drawSuit(t,cx,cy,size,col){
+    x.save(); x.translate(cx-size/2,cy-size/2); x.scale(size/24,size/24);
+    x.fillStyle=col; x.fill(new Path2D(SUITD[t])); x.restore();
+  }
   function shadowed(fn){ x.save(); x.shadowColor='rgba(0,0,0,.45)'; x.shadowBlur=26; x.shadowOffsetY=10; fn(); x.restore(); }
   x.textBaseline='alphabetic';
 
@@ -1872,20 +1896,19 @@ function drawCard(){
   x.fillStyle=C.bone; x.font="800 54px "+SERIF;
   x.fillText('Bukhara',P,98);
   var tw=x.measureText('Bukhara').width;
-  x.font="600 34px "+SERIF; x.fillStyle=C.t0; x.fillText('\u2665\uFE0E',P+tw+20,96);
-  x.fillStyle=C.bone; x.fillText('♠',P+tw+56,96);
+  drawSuit(0,P+tw+38,82,32,C.t0); drawSuit(1,P+tw+76,82,32,C.bone);
   x.fillStyle=C.muted; x.font="500 26px "+MONO; x.textAlign='right';
   x.fillText(fmtDay(S.date),W-P,96); x.textAlign='left';
 
   var scale=Math.max(TARGET*1.12, Math.max(totals[0],totals[1])*1.08);
   for(var t=0;t<2;t++){
-    var cx=P+t*(cw+GAP), col=t===0?C.cardred:C.ink, suit=t===0?'\u2665\uFE0E':'♠';
+    var cx=P+t*(cw+GAP), col=t===0?C.cardred:C.ink;
     shadowed(function(){ x.fillStyle=C.paper; rr(x,cx,teamY,cw,280,26); x.fill(); });
     if(hits[t]!==null){ x.strokeStyle=C.brass; x.lineWidth=5; rr(x,cx,teamY,cw,280,26); x.stroke(); }
     x.save(); rr(x,cx,teamY,cw,280,26); x.clip();
-    x.globalAlpha=0.07; x.fillStyle=col; x.font="700 300px "+SERIF; x.fillText(suit,cx+cw-190,teamY+350);
+    x.globalAlpha=0.07; drawSuit(t,cx+cw-70,teamY+250,230,col);
     x.restore();
-    x.fillStyle=col; x.font="700 36px "+SERIF; x.textAlign='right'; x.fillText(suit,cx+cw-28,teamY+56); x.textAlign='left';
+    drawSuit(t,cx+cw-46,teamY+44,30,col);
 
     x.fillStyle=C.ink; x.fillText(fit(names[t],cw-110,"600 27px "+SANS),cx+32,teamY+56);
     x.fillStyle=totals[t]<0?C.negink:col; x.font="800 96px "+SERIF;
@@ -2180,6 +2203,25 @@ $('pastetext').addEventListener('click',function(){
   if(!txt){ toast('Paste a backup first'); return; }
   try{ if(loadData(JSON.parse(txt),'Added')) $('importtext').value=''; }
   catch(e){ toast('That doesn’t look like a backup'); }
+});
+function appLink(){
+  return location.origin+location.pathname.replace(/index\.html$/,'');
+}
+function copyText(txt,done){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){ toast(done); }).catch(function(){ fallbackCopy(txt,done); });
+  } else fallbackCopy(txt,done);
+}
+function fallbackCopy(txt,done){
+  var ta=document.createElement('textarea'); ta.value=txt; ta.setAttribute('readonly','');
+  ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select();
+  var ok=false; try{ ok=document.execCommand('copy'); }catch(e){}
+  document.body.removeChild(ta); toast(ok?done:'Press and hold the link to copy it');
+}
+$('copylink').addEventListener('click',function(){ copyText(appLink(),'Link copied'); });
+$('sharelink').addEventListener('click',function(){
+  if(navigator.share) navigator.share({title:'Bukhara', text:'Bukhara scores', url:appLink()}).catch(function(){});
+  else copyText(appLink(),'Link copied');
 });
 var showingCode=false;
 $('showcode').addEventListener('click',function(){ showingCode=!showingCode; renderBackup(); });

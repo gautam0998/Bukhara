@@ -73,7 +73,7 @@ Nothing online can be read or changed without the family code. It is never in th
   Only a scrambled copy is stored, so nobody can look the code up later, not even in
   Supabase; if it is forgotten, set a new one. Changing it asks every phone for the new one.
 - **On each phone (once):** the app shows "Type the family code" on This game. It is also
-  under Backup → Online saving, where a phone that has the code can also show it
+  under Settings → Online saving, where a phone that has the code can also show it
   ("Show the family code"), to read out to someone. A phone without it has nothing to show.
 - Ten wrong tries in an hour pause online saving for everyone for that hour.
 
@@ -102,9 +102,9 @@ phone this opens the share sheet directly; on a desktop it downloads the image.
 A picture cannot be read back in. WhatsApp recompresses images and strips metadata, so
 anything hidden inside the file is destroyed. Never treat a screenshot as a backup.
 
-## Backup
+## Settings (backup and the app's link)
 
-Everything below lives in the **Backup** tab.
+Everything below lives in the **Settings** tab (it used to be called Backup). At the top, **The app's link** shows the address with **Copy link** and **Share link**, to send to family.
 
 | | What it does | Survives |
 |---|---|---|
@@ -151,7 +151,7 @@ Everything is in `index.html`:
 - Team names: editable in the app, tap them.
 - Number of restore points: `var MAXSNAP = 20;`
 
-After editing, bump the cache name in `sw.js` (`bukhara-v12` → `bukhara-v13`) so phones
+After editing, bump the cache name in `sw.js` (`bukhara-v13` → `bukhara-v14`) so phones
 pick up the new version instead of serving the cached old one.
 
 The poster used to end with four stat boxes and the last six games, controlled by
