@@ -41,7 +41,28 @@ Each game is two pairs picked from a list of players (People tab). Stats are wor
 on the phone from every logged game. Logged games are saved online in a Supabase project
 (Bukhara, ref `resznqexanlfbhhvdpqj`), so every family phone sees the same record. The
 phone keeps a full copy, so the app works with no signal and sends changes when it can.
-The game being scored is also sent after every round, so other phones can watch it live.
+
+### Scoring together (shared tables)
+
+Every game scored on a phone with the family code is a **table** online. Other phones see it
+on This game under **At the table now** and tap **Join**; from then on every phone at the
+table adds, edits and removes rounds, and each sees the others' changes within about three
+seconds. The strip above the team cards says how many other phones are there.
+
+- **This phone enters: Both / ♥ only / ♠ only.** Usually each pair scores on its own phone:
+  pick your pair's suit and type only your own score. A round fills in as each pair adds
+  theirs; until then it shows *waiting…* on the score pad and "waiting for ♥" on the entry
+  panel. One phone can still enter both scores.
+- Two phones on **Both** that add at the same moment make two rounds, not one lost one; remove
+  the extra with its ×.
+- **Finish & log game** on any phone logs it once and clears the board on every phone.
+  **Discard** ends it for everyone too. **Leave** takes just this phone away.
+- No signal: the phone keeps scoring and sends its rounds when it is back online.
+
+Online this is `bk_table` and `bk_tables` in `supabase/schema.sql` (tables `tables`,
+`table_rounds`, `table_ops`). Each change carries a key made on the phone, so a change sent
+twice over bad signal still counts once. Ended tables are tidied away after two days. The older
+watch-only live scoreboard (`live`, `bk_live_*`) is no longer used by the app.
 
 ### The family code
 
@@ -101,7 +122,7 @@ app on iOS in some cases. The downloaded file is the only real backup.
 ## Negative rounds
 
 Each score box has a `+` / `−` picker to its left, defaulting to `+`. Tap it to enter a
-penalty. Negative numbers show in orange throughout, including running totals that dip
+penalty. Negative numbers show in violet throughout, including running totals that dip
 below zero.
 
 The 1000 flag tracks where a team stands right now. If penalties drag them back under
@@ -115,8 +136,8 @@ when you record a game the morning after.
 
 ## Typefaces
 
-Bricolage Grotesque for the wordmark, IBM Plex Sans for text, IBM Plex Mono for every
-number. Loaded from Google Fonts with `display=swap`, so a cold offline start falls back
+Fraunces (a classic serif, like the indices on a deck) for the wordmark, the team totals and
+player names in Stats; IBM Plex Sans for text; IBM Plex Mono for the score pad and labels. Loaded from Google Fonts with `display=swap`, so a cold offline start falls back
 to the system stack rather than showing nothing. The service worker caches the font files
 after the first online visit, which is why its fetch handler stores opaque cross-origin
 responses as well as same-origin ones.
@@ -130,7 +151,7 @@ Everything is in `index.html`:
 - Team names: editable in the app, tap them.
 - Number of restore points: `var MAXSNAP = 20;`
 
-After editing, bump the cache name in `sw.js` (`bukhara-v7` → `bukhara-v8`) so phones
+After editing, bump the cache name in `sw.js` (`bukhara-v10` → `bukhara-v11`) so phones
 pick up the new version instead of serving the cached old one.
 
 The poster used to end with four stat boxes and the last six games, controlled by
@@ -139,14 +160,20 @@ series win record is the only carry-over. That knob no longer exists.
 
 ## Colours
 
-Taken from the app icon, so the home-screen tile and the app are the same object.
+A card table. The page is green baize; anything you score on (team cards, the score pad,
+player cards in Stats, the family-code card) is cream card stock with ink on it. The two pairs
+are the two colours of a deck.
 
 | | | |
 |---|---|---|
-| `#0E1A18` | felt | the dark green everything sits on |
-| `#E8B04B` | gold | team one |
-| `#57C4B0` | jade | team two |
-| `#E8734A` | flag | reaching 1000, and every negative number |
+| `#0B2E23` | felt | the table everything sits on |
+| `#F7F1E3` | card | paper surfaces |
+| `#B81F2B` / `#FF8A91` | hearts | Pair 1, on paper / on the felt |
+| `#1D1A16` / `#F3EBD8` | spades | Pair 2, on paper / on the felt |
+| `#E4B95B` | brass | 1000, the main buttons, live tables |
+| `#6A3BD0` / `#C9B0FF` | violet | negative numbers, on paper / on the felt |
 
-Gold and jade stay distinguishable under protanopia and deuteranopia, and both carry a
-name label beside them, so nothing depends on colour alone.
+Negatives are violet rather than orange so they never look like the red pair, and they always
+carry a minus sign too. Every team colour comes with its suit (♥ or ♠) beside it, so nothing
+depends on colour alone. In the CSS, paper surfaces carry the class `paper`, which re-declares
+the colour variables, so the same `var(--t0)` is dark red on a card and light red on the felt.
