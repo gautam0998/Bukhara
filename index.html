@@ -2089,7 +2089,8 @@ document.querySelectorAll('.tab').forEach(function(t){
 var sign=[1,1];
 function paintEntry(t){
   var el=$('in'+t), filled=el.value.trim()!=='';
-  var c = sign[t]===-1 ? 'var(--neg)' : colorOf(t);
+  // Entry boxes are always cream paper, so use the paper-safe inks, not the theme's team colours
+  var c = sign[t]===-1 ? 'var(--negink)' : (t===0 ? 'var(--cardred)' : 'var(--ink)');
   el.style.borderColor = filled ? c : '';
   el.style.color = filled ? c : '';
 }
