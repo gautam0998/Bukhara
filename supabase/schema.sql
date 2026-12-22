@@ -112,7 +112,8 @@ end $$;
 
 -- Save players and games. Later to arrive wins (updated_at is the server's clock).
 -- p_add_only: carry-over and Load backup file; adds what is missing, changes nothing.
--- A deleted player or game is never brought back by a late edit.
+-- A deleted player or game is never brought back by a late edit. A game comes back only
+-- when the phone says so (restore: Undo, or Restore in History).
 -- Returns the ids it could not take, with the reason, so the phone can say so.
 create function public.bk_push(p_code text, p_players jsonb, p_games jsonb,
                                p_add_only boolean default false) returns jsonb
@@ -135,7 +136,7 @@ begin
 
   for r in select * from jsonb_to_recordset(coalesce(p_games, '[]'))
            as x(id bigint, played_on date, side_a text[], side_b text[], rounds jsonb,
-                ended_at timestamptz, deleted boolean) loop
+                ended_at timestamptz, deleted boolean, restore boolean) loop
     if coalesce(array_length(r.side_a,1),0) <> 2 or coalesce(array_length(r.side_b,1),0) <> 2 then
       bad := bad || jsonb_build_object('id', r.id, 'why', 'not_four_players'); continue;
     end if;
@@ -156,7 +157,7 @@ begin
       played_on = excluded.played_on, side_a = excluded.side_a, side_b = excluded.side_b,
       rounds = excluded.rounds, ended_at = excluded.ended_at, deleted = excluded.deleted,
       updated_at = now()
-    where not games.deleted and not p_add_only;
+    where (not games.deleted or coalesce(r.restore, false)) and not p_add_only;
   end loop;
 
   return jsonb_build_object('ok', true, 'rejected', bad);
@@ -290,6 +291,7 @@ create table public.table_rounds(
   key     text not null unique check (length(key) between 1 and 64),
   a       int check (a between -100000 and 100000),
   b       int check (b between -100000 and 100000),
+  gone    boolean not null default false,   -- removed; kept so Undo can put it back
   check (a is not null or b is not null)
 );
 create index table_rounds_game on public.table_rounds(game_id, id);
@@ -312,17 +314,19 @@ language sql stable security definer set search_path = public as $$
        'phones', (select count(*) from jsonb_each_text(t.seen) e
                   where e.value::timestamptz > now() - interval '40 seconds')),
     'rounds', coalesce((select jsonb_agg(jsonb_build_object('k', r.key, 'a', r.a, 'b', r.b) order by r.id)
-                        from table_rounds r where r.game_id = t.game_id), '[]'))
+                        from table_rounds r where r.game_id = t.game_id and not r.gone), '[]'))
   from tables t where t.game_id = p_game;
 $$;
 
 -- One call does everything: p_meta (optional) creates or updates the table; p_ops
--- (in order) are add / set / del; the answer is the table as it now stands.
+-- (in order) are add / set / del / undel; the answer is the table as it now stands.
 --   meta: {lineup:[4 ids], names:[2], played_on, rounds:[{k,a,b}] (replaces all), ended}
 --   add:  {op:'add', key, a, b}   both given: a new round. One given: fills that side
 --                                 in the earliest round missing it, else a new round.
 --   set:  {op:'set', key, side:'a'|'b', v}   key is the round's key or the add's key
 --   del:  {op:'del', key}
+--   undel:{op:'undel', key, a, b}   takes a del back, in its old place; a and b are only
+--                                 used if the round is no longer there at all
 -- Ops sent to a table that has ended are dropped; the answer says ended.
 create function public.bk_table(p_code text, p_game bigint, p_device text, p_meta jsonb, p_ops jsonb)
 returns jsonb
@@ -390,13 +394,13 @@ begin
       va := (o->>'a')::int; vb := (o->>'b')::int;
       if va is null and vb is null then continue; end if;
       if abs(coalesce(va,0)) > 100000 or abs(coalesce(vb,0)) > 100000 then continue; end if;
-      select count(*) into n from table_rounds where game_id = p_game;
+      select count(*) into n from table_rounds where game_id = p_game and not gone;
       rid := null;
       if va is null then
-        select id into rid from table_rounds where game_id = p_game and b is null order by id limit 1;
+        select id into rid from table_rounds where game_id = p_game and not gone and b is null order by id limit 1;
         if rid is not null then update table_rounds set b = vb where id = rid; end if;
       elsif vb is null then
-        select id into rid from table_rounds where game_id = p_game and a is null order by id limit 1;
+        select id into rid from table_rounds where game_id = p_game and not gone and a is null order by id limit 1;
         if rid is not null then update table_rounds set a = va where id = rid; end if;
       end if;
       if rid is null then
@@ -405,14 +409,26 @@ begin
         on conflict (key) do nothing returning id into rid;
       end if;
       insert into table_ops(key, game_id, round_id) values (o->>'key', p_game, rid) on conflict do nothing;
-    elsif o->>'op' in ('set', 'del') then
+    elsif o->>'op' in ('set', 'del', 'undel') then
       select id into rid from table_rounds where game_id = p_game and key = o->>'key';
       if rid is null then
         select round_id into rid from table_ops where game_id = p_game and key = o->>'key';
       end if;
+      if o->>'op' = 'undel' then
+        update table_rounds set gone = false where id = rid;
+        if not found then
+          va := (o->>'a')::int; vb := (o->>'b')::int;
+          select count(*) into n from table_rounds where game_id = p_game and not gone;
+          if (va is null and vb is null) or n >= 500
+             or abs(coalesce(va,0)) > 100000 or abs(coalesce(vb,0)) > 100000 then continue; end if;
+          insert into table_rounds(game_id, key, a, b) values (p_game, o->>'key', va, vb)
+          on conflict (key) do nothing;
+        end if;
+        continue;
+      end if;
       if rid is null then continue; end if;
       if o->>'op' = 'del' then
-        delete from table_rounds where id = rid;
+        update table_rounds set gone = true where id = rid;
       else
         side := o->>'side';
         if (o->>'v') is null or abs((o->>'v')::int) > 100000 then continue; end if;
@@ -437,7 +453,7 @@ begin
   if s <> 'ok' then return jsonb_build_object('ok', false, 'error', s); end if;
   delete from tables t where (t.ended and t.updated_at < now() - interval '2 days')
     or (not t.ended and t.updated_at < now() - interval '30 days'
-        and not exists (select 1 from table_rounds r where r.game_id = t.game_id));
+        and not exists (select 1 from table_rounds r where r.game_id = t.game_id and not r.gone));
   return jsonb_build_object('ok', true, 'now', now(), 'tables',
     coalesce((select jsonb_agg(x.j order by x.u desc) from (
       select t.updated_at u, jsonb_build_object('game_id', t.game_id, 'lineup', t.lineup, 'names', t.names,
@@ -445,10 +461,10 @@ begin
         'phones', (select count(*) from jsonb_each_text(t.seen) e
                    where e.value::timestamptz > now() - interval '40 seconds'),
         'rounds', coalesce((select jsonb_agg(jsonb_build_object('k', r.key, 'a', r.a, 'b', r.b) order by r.id)
-                            from table_rounds r where r.game_id = t.game_id), '[]')) j
+                            from table_rounds r where r.game_id = t.game_id and not r.gone), '[]')) j
       from tables t where not t.ended
         and (t.updated_at > now() - interval '12 hours'
-             or exists (select 1 from table_rounds r where r.game_id = t.game_id))) x), '[]'));
+             or exists (select 1 from table_rounds r where r.game_id = t.game_id and not r.gone))) x), '[]'));
 end $$;
 
 revoke execute on function public.bk_table_state(bigint),

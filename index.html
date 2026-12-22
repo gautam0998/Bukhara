@@ -260,6 +260,14 @@ textarea:focus{border-color:var(--bone);color:var(--bone);}
   font-weight:500;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:20;max-width:90vw;
   box-shadow:0 10px 30px rgba(0,0,0,.45);}
 .toast.show{opacity:1;transform:translateX(-50%);}
+.toast.act{display:flex;align-items:center;gap:6px;padding:4px 6px 4px 16px;width:max-content;}
+.toast.act.show{pointer-events:auto;}
+.toast button{background:none;border:0;color:var(--cardred);font-family:inherit;font-size:14px;font-weight:700;
+  min-height:44px;padding:0 14px;cursor:pointer;flex-shrink:0;}
+.gonebox{margin-top:22px;}
+.gonerow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);}
+.gonerow .mono{display:block;margin-top:3px;}
+.gonerow .btn{flex-shrink:0;}
 .hidden{display:none !important;}
 :focus-visible{outline:2px solid var(--brass);outline-offset:2px;}
 @media (prefers-reduced-motion:reduce){*{transition:none !important;}}
@@ -526,7 +534,7 @@ button.prow{width:100%;background:none;border-left:0;border-right:0;border-top:0
   </section>
 
 </div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status"></div>
 <script>
 (function(){
 "use strict";
@@ -573,7 +581,7 @@ function cleanRounds(r){
    ops are this phone's changes not yet sent. rounds is worked out from the two, as
    [a,b] pairs, and is what everything else reads. */
 function blank(){
-  return { rounds:[], srv:[], ops:[], table:false, metaDirty:false, mv:0, replace:false, ends:[], left:[],
+  return { rounds:[], srv:[], ops:[], table:false, metaDirty:false, mv:0, replace:false, reopen:false, ends:[], left:[],
            tnames:null, side:null, acked:[false,false], lineup:null, gameId:null, lastExport:null,
            date:todayISO(), codeLater:false, carried:true, names:null, archive:[] };
 }
@@ -595,6 +603,7 @@ function sane(d){
     metaDirty: !!d.metaDirty,
     mv: Number(d.mv)||0,
     replace: !!d.replace,
+    reopen: !!d.reopen,
     ends: Array.isArray(d.ends) ? d.ends : [],
     left: Array.isArray(d.left) ? d.left.map(String) : [],
     tnames: Array.isArray(d.tnames)&&d.tnames.length===2 ? d.tnames.map(String) : null,
@@ -684,7 +693,7 @@ function fmtDay(iso){
 }
 var toastTimer=null;
 function toast(msg){
-  var t=$('toast'); t.textContent=msg; t.classList.add('show');
+  var t=$('toast'); t.textContent=msg; t.classList.remove('act'); t.classList.add('show');
   clearTimeout(toastTimer); toastTimer=setTimeout(function(){t.classList.remove('show');},2600);
 }
 function setStatus(kind,text){
@@ -936,10 +945,12 @@ function pushAll(){
     } else {
       var g=B.games[id]; if(!g){ delete B.dirty[k]; return; }
       if(g.needs) return;                                  // waits for "Who played?"
-      calls[mode==='add'?'ga':'gu'].push(gOut(g));
+      var go=gOut(g); if(g.restore) go.restore=true;       // the server keeps a deleted game deleted otherwise
+      calls[mode==='add'?'ga':'gu'].push(go);
     }
   });
-  function clear(kind,id){ var k=kind+':'+id; if(B.dirty[k]&&snap[k]&&B.dirty[k].v===snap[k].v) delete B.dirty[k]; }
+  function clear(kind,id){ var k=kind+':'+id; if(B.dirty[k]&&snap[k]&&B.dirty[k].v===snap[k].v){
+    delete B.dirty[k]; if(kind==='g' && B.games[id]) delete B.games[id].restore; } }
   var steps=[['pa',true],['pu',false],['ga',true],['gu',false]];
   var chain=Promise.resolve();
   steps.forEach(function(st){
@@ -1024,6 +1035,15 @@ function paintStatus(){
   return setStatus('wait','Checking the online scorebook…');
 }
 
+/* A message with an Undo button, there for 8 seconds. run puts back what was done. */
+function undoToast(msg,run){
+  toast(msg);
+  var t=$('toast'), b=document.createElement('button');
+  b.textContent='Undo'; t.classList.add('act'); t.appendChild(b);
+  b.addEventListener('click',function(){ t.classList.remove('show'); b.remove(); run(); });
+  clearTimeout(toastTimer); toastTimer=setTimeout(function(){ t.classList.remove('show'); },8000);
+}
+
 /* ---------------- the board's rounds ----------------
    applyOp works on a list of rows. Off-line (no table) it changes srv directly; on a
    table the op waits in S.ops and is shown on top of srv until the table confirms it.
@@ -1038,6 +1058,8 @@ function applyOp(rows,o,mark){
     var s=o.a===null?'b':'a';
     for(var i=0;i<rows.length;i++) if(rows[i][s]===null){ rows[i][s]=o[s]; rows[i].p=mark; return; }
     var n={k:o.key,a:null,b:null,p:mark}; n[s]=o[s]; rows.push(n);
+  } else if(o.op==='undel'){   // a removed round, back where it was
+    if(findRow(rows,o.key)<0) rows.splice(Math.min(o.at,rows.length),0,{k:o.key,a:o.a,b:o.b,p:mark});
   } else {
     var j=findRow(rows,o.key); if(j<0) return;
     if(o.op==='del') rows.splice(j,1);
@@ -1067,7 +1089,7 @@ function ensureGame(){ if(!S.gameId){ S.gameId=newGid(); S.metaDirty=true; S.mv=
    discarded or left) is remembered, so this phone does not open it again by itself. */
 function clearBoard(){
   if(S.gameId) S.left=S.left.filter(function(x){ return x!==String(S.gameId); }).concat(String(S.gameId)).slice(-20);
-  S.srv=[]; S.ops=[]; S.table=false; S.gameId=null; S.metaDirty=false; S.replace=false;
+  S.srv=[]; S.ops=[]; S.table=false; S.gameId=null; S.metaDirty=false; S.replace=false; S.reopen=false;
   S.tnames=null; S.acked=[false,false]; S.date=todayISO(); tablePhones=0;
   rebuild();
 }
@@ -1085,6 +1107,7 @@ function kickTable(){ clearTimeout(tKick); tKick=setTimeout(tableSync,150); }
 function metaPayload(){
   var m={ names:[boardLabel(0),boardLabel(1)], played_on:S.date };
   if(S.lineup) m.lineup=S.lineup;
+  if(S.reopen) m.ended=false;                    // a discard undone
   if(S.replace){ m.rounds=S.srv.map(function(r){ return {k:r.k,a:r.a,b:r.b}; }); m.ended=false; }
   return m;
 }
@@ -1124,7 +1147,7 @@ function tableSync(){
       }
       check(res);
       S.ops.splice(0,n);
-      if(sentMeta && S.mv===mv) S.metaDirty=false;
+      if(sentMeta && S.mv===mv){ S.metaDirty=false; S.reopen=false; }
       if(sentReplace) S.replace=false;
       S.srv=(res.rounds||[]).map(cleanRow);
       var t=res.table||{};
@@ -1161,7 +1184,10 @@ function paintBoardQuietly(){
   if(current==='game') renderGame(); else renderNotes();
 }
 function tableEnded(gid, lostSome){
-  clearBoard(); lsSet(K, JSON.stringify(S));
+  clearBoard();
+  // It was not this phone that ended it, so if it is reopened or undone, open it here again.
+  S.left=S.left.filter(function(x){ return x!==String(gid); });
+  lsSet(K, JSON.stringify(S));
   changed=true; renderAll();
   // Fetch first, so the message can say whether it was logged or thrown away.
   var tries=0;
@@ -1189,7 +1215,7 @@ function joinTable(t){
   S.srv=(t.rounds||[]).map(cleanRow); S.ops=[];
   if(Array.isArray(t.lineup) && t.lineup.length===4) S.lineup=t.lineup.map(String);
   S.tnames=Array.isArray(t.names)?t.names.map(String):null;
-  S.date=t.played_on||todayISO(); S.metaDirty=false; S.replace=false; S.acked=[false,false];
+  S.date=t.played_on||todayISO(); S.metaDirty=false; S.replace=false; S.reopen=false; S.acked=[false,false];
   tablePhones=Number(t.phones)||0;
   rebuild(); save(true);
   liveList=liveList.filter(function(x){ return x.game_id!==t.game_id; });
@@ -1514,12 +1540,34 @@ function pickerDone(){
 
 /* ---------------- render: history ---------------- */
 var openGame=null;
+/* Deleted games are kept, here and online, so any phone can bring one back. */
+function deletedGames(){
+  return Object.keys(B.games).map(function(k){ return B.games[k]; })
+    .filter(function(g){ return g.deleted && String(g.id)!==String(S.gameId); })
+    .sort(function(a,b){ return a.played_on<b.played_on?1:a.played_on>b.played_on?-1:Number(b.id)-Number(a.id); });
+}
+function restoreGame(id){
+  var g=B.games[id]; if(!g) return;
+  g.deleted=false; g.restore=true; touch('g',id,'up'); renderAll(); toast('Game restored');
+}
+var showGone=false;
+function goneHtml(){
+  var list=deletedGames(); if(!list.length) return '';
+  var h='<div class="gonebox"><button class="link" id="gonetoggle" aria-expanded="'+showGone+'">'+
+        (showGone?'Hide deleted games':'Deleted games ('+list.length+')')+'</button>';
+  if(showGone) list.forEach(function(g){
+    h+='<div class="gonerow"><span>'+esc(gameLabel(g,0))+' <b>'+fmtSigned(sum(g.rounds,0))+'&ndash;'+fmtSigned(sum(g.rounds,1))+'</b> '+
+       esc(gameLabel(g,1))+'<span class="mono">'+esc(g.played_on||'')+'</span></span>'+
+       '<button class="btn" data-restore="'+esc(String(g.id))+'">Restore</button></div>';
+  });
+  return h+'</div>';
+}
 function renderHistory(){
   var el=$('view-history');
   var games=liveGames();
   if(openGame!==null && !games.some(function(g){return String(g.id)===openGame;})) openGame=null;
   if(games.length===0){
-    el.innerHTML='<div class="empty">No finished games yet.<br>Tap &ldquo;Finish &amp; log game&rdquo; when a game ends.</div>';
+    el.innerHTML='<div class="empty">No finished games yet.<br>Tap &ldquo;Finish &amp; log game&rdquo; when a game ends.</div>'+goneHtml();
     return;
   }
   var finals=games.map(function(g){ return [sum(g.rounds,0),sum(g.rounds,1)]; });
@@ -1568,7 +1616,7 @@ function renderHistory(){
     }
     h+='</div>';
   }
-  el.innerHTML=h;
+  el.innerHTML=h+goneHtml();
 }
 function whyText(w){
   return w==='same_player_twice' ? 'one person is on both sides'
@@ -2147,7 +2195,13 @@ $('notes').addEventListener('click',function(e){
 
 $('rounds').addEventListener('click',function(e){
   var del=e.target.closest('[data-del]');
-  if(del){ var dr=S.rows[Number(del.dataset.del)]; if(dr) doOp({op:'del', key:dr.k}); return; }
+  if(del){ var di=Number(del.dataset.del), dr=S.rows[di], dg=S.gameId; if(!dr) return;
+    doOp({op:'del', key:dr.k});
+    undoToast('Round '+(di+1)+' removed',function(){
+      if(S.gameId!==dg){ toast('That game is no longer on the board'); return; }
+      doOp({op:'undel', key:dr.k, a:dr.a, b:dr.b, at:di});
+    });
+    return; }
   var sc=e.target.closest('.score');
   if(!sc) return;
   var r=Number(sc.dataset.r), t=Number(sc.dataset.t), row=S.rows[r]; if(!row) return;
@@ -2158,7 +2212,14 @@ $('rounds').addEventListener('click',function(e){
   sc.replaceWith(inp); inp.focus(); inp.select();
   function commit(){
     var raw=inp.value.trim(), v=raw===''?(old===null?null:0):parseInt(raw,10);
-    if(v!==null && !isNaN(v) && v!==old) doOp({op:'set', key:row.k, side:t===0?'a':'b', v:v});
+    if(v!==null && !isNaN(v) && v!==old){
+      var sd=t===0?'a':'b', eg=S.gameId;
+      doOp({op:'set', key:row.k, side:sd, v:v});
+      if(old!==null) undoToast('Changed '+fmtSigned(old)+' to '+fmtSigned(v),function(){
+        if(S.gameId!==eg){ toast('That game is no longer on the board'); return; }
+        doOp({op:'set', key:row.k, side:sd, v:old});
+      });
+    }
     else renderGame();
   }
   inp.addEventListener('blur',commit);
@@ -2184,9 +2245,23 @@ function armConfirm(btn,label,run){
 }
 armConfirm($('finish'),'Tap again to log it',finishGame);
 armConfirm($('discard'),'Tap again to discard',function(){
+  var was=JSON.parse(JSON.stringify(S));
   if(S.table && S.gameId) S.ends.push(S.gameId);   // ends it on every phone at the table
   clearBoard(); save(true); renderAll(); kickTable();
+  undoToast('Game discarded',function(){ undoDiscard(was); });
 });
+function undoDiscard(was){
+  if(S.rounds.length){ toast('Log or discard the game on the board first'); return; }
+  if(S.table && S.gameId && S.gameId!==was.gameId) S.ends.push(S.gameId);   // our empty table
+  S.ends=S.ends.filter(function(x){ return x!==was.gameId; });
+  ['gameId','lineup','date','acked','tnames','table','srv','ops','metaDirty','replace'].forEach(function(k){ S[k]=was[k]; });
+  rebuild();
+  // Online the table still has its rounds, also any added elsewhere: just open it again.
+  if(S.table){ S.reopen=true; metaChanged(); }
+  S.left=S.left.filter(function(x){ return x!==String(was.gameId); });
+  save(true); renderAll(); showView('game'); kickTable();
+  toast('Back on the board');
+}
 armConfirm($('wipe'),'Tap again to clear this phone',function(){
   [K,SNAPK,BOOKK,CODEK].forEach(lsDel);
   gen++; S=blank(); rebuild(); B=blankBook(); net='idle'; codeProblem=null; problemText=null; liveList=[];
@@ -2290,6 +2365,7 @@ $('view-history').addEventListener('change',function(e){
 });
 $('view-history').addEventListener('click',function(e){
   var t=e.target;
+  if(t.closest('#gonetoggle')){ showGone=!showGone; renderHistory(); return; }
   var open=t.closest('[data-open]');
   if(open){ var oid=open.dataset.open;
     disarm(); openGame = openGame===oid ? null : oid; renderHistory(); return; }
@@ -2302,11 +2378,21 @@ $('view-history').addEventListener('click',function(e){
   if(del){ var did=del.dataset.delgame;
     twoTap(del,'Tap again to delete',function(){
       var g=B.games[did]; if(!g) return;
-      g.deleted=true; touch('g',did,'up'); renderHistory(); renderGame(); toast('Game deleted');
+      g.deleted=true; delete g.restore;
+      touch('g',did,'up'); renderHistory(); renderGame();
+      undoToast('Game deleted',function(){ restoreGame(did); });
     }); return; }
   var rd=t.closest('[data-gdel]');
   if(rd){ var g0=B.games[rd.dataset.gdel]; if(!g0) return;
-    g0.rounds.splice(Number(rd.dataset.r),1); touch('g',rd.dataset.gdel,'up'); renderHistory(); return; }
+    var hid=rd.dataset.gdel, hi=Number(rd.dataset.r), hr=g0.rounds.splice(hi,1)[0];
+    touch('g',hid,'up'); renderHistory();
+    undoToast('Round '+(hi+1)+' removed',function(){
+      var g=B.games[hid]; if(!g || g.deleted){ toast('That game has been deleted'); return; }
+      g.rounds.splice(Math.min(hi,g.rounds.length),0,hr); touch('g',hid,'up'); renderAll();
+    });
+    return; }
+  var rs=t.closest('[data-restore]');
+  if(rs){ restoreGame(rs.dataset.restore); return; }
   var sc=t.closest('.score[data-gid]');
   if(!sc) return;
   var gid=sc.dataset.gid, g2=B.games[gid]; if(!g2) return;
@@ -2318,7 +2404,15 @@ $('view-history').addEventListener('click',function(e){
   sc.replaceWith(inp); inp.focus(); inp.select();
   function commit(){
     var v=inp.value.trim()===''?0:parseInt(inp.value,10);
-    if(!isNaN(v) && v!==g2.rounds[r2][c2]){ g2.rounds[r2][c2]=v; touch('g',gid,'up'); }
+    var was=g2.rounds[r2][c2];
+    if(!isNaN(v) && v!==was){
+      g2.rounds[r2][c2]=v; touch('g',gid,'up');
+      undoToast('Changed '+fmtSigned(was)+' to '+fmtSigned(v),function(){
+        var g=B.games[gid];
+        if(!g || g.deleted || !g.rounds[r2] || g.rounds[r2][c2]!==v){ toast('That score has changed since'); return; }
+        g.rounds[r2][c2]=was; touch('g',gid,'up'); renderAll();
+      });
+    }
     renderHistory();
   }
   inp.addEventListener('blur',commit);
