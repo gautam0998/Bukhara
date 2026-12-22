@@ -428,14 +428,16 @@ end $$;
 -- Tables still being played (not ended), newest first. A game with rounds is listed until it
 -- is finished, since games run over several days; one with no rounds only for 12 hours.
 -- (Changed 2026-12-22: every table used to drop off the list after 12 hours.)
--- Also tidies up: ended tables go after 2 days, abandoned ones after 30.
+-- Also tidies up: ended tables go after 2 days, ones never scored after 30. An unfinished
+-- game with scores is never removed.
 create function public.bk_tables(p_code text) returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare s text := bk_code_ok(p_code);
 begin
   if s <> 'ok' then return jsonb_build_object('ok', false, 'error', s); end if;
-  delete from tables where (ended and updated_at < now() - interval '2 days')
-                        or updated_at < now() - interval '30 days';
+  delete from tables t where (t.ended and t.updated_at < now() - interval '2 days')
+    or (not t.ended and t.updated_at < now() - interval '30 days'
+        and not exists (select 1 from table_rounds r where r.game_id = t.game_id));
   return jsonb_build_object('ok', true, 'now', now(), 'tables',
     coalesce((select jsonb_agg(x.j order by x.u desc) from (
       select t.updated_at u, jsonb_build_object('game_id', t.game_id, 'lineup', t.lineup, 'names', t.names,
