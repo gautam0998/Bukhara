@@ -425,7 +425,9 @@ begin
   return bk_table_state(p_game) || jsonb_build_object('dropped', dropped);
 end $$;
 
--- Tables still being played (not ended, changed in the last 12 hours), newest first.
+-- Tables still being played (not ended), newest first. A game with rounds is listed until it
+-- is finished, since games run over several days; one with no rounds only for 12 hours.
+-- (Changed 2026-12-22: every table used to drop off the list after 12 hours.)
 -- Also tidies up: ended tables go after 2 days, abandoned ones after 30.
 create function public.bk_tables(p_code text) returns jsonb
 language plpgsql security definer set search_path = public as $$
@@ -442,7 +444,9 @@ begin
                    where e.value::timestamptz > now() - interval '40 seconds'),
         'rounds', coalesce((select jsonb_agg(jsonb_build_object('k', r.key, 'a', r.a, 'b', r.b) order by r.id)
                             from table_rounds r where r.game_id = t.game_id), '[]')) j
-      from tables t where not t.ended and t.updated_at > now() - interval '12 hours') x), '[]'));
+      from tables t where not t.ended
+        and (t.updated_at > now() - interval '12 hours'
+             or exists (select 1 from table_rounds r where r.game_id = t.game_id))) x), '[]'));
 end $$;
 
 revoke execute on function public.bk_table_state(bigint),

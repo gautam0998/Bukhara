@@ -573,7 +573,7 @@ function cleanRounds(r){
    ops are this phone's changes not yet sent. rounds is worked out from the two, as
    [a,b] pairs, and is what everything else reads. */
 function blank(){
-  return { rounds:[], srv:[], ops:[], table:false, metaDirty:false, mv:0, replace:false, ends:[],
+  return { rounds:[], srv:[], ops:[], table:false, metaDirty:false, mv:0, replace:false, ends:[], left:[],
            tnames:null, side:null, acked:[false,false], lineup:null, gameId:null, lastExport:null,
            date:todayISO(), codeLater:false, carried:true, names:null, archive:[] };
 }
@@ -596,6 +596,7 @@ function sane(d){
     mv: Number(d.mv)||0,
     replace: !!d.replace,
     ends: Array.isArray(d.ends) ? d.ends : [],
+    left: Array.isArray(d.left) ? d.left.map(String) : [],
     tnames: Array.isArray(d.tnames)&&d.tnames.length===2 ? d.tnames.map(String) : null,
     side: d.side===0||d.side===1 ? d.side : null,
     acked: Array.isArray(d.acked)&&d.acked.length===2 ? d.acked : [false,false],
@@ -1062,16 +1063,19 @@ function setRounds(list){
 }
 function metaChanged(){ S.metaDirty=true; S.mv=(S.mv||0)+1; kickTable(); }
 function ensureGame(){ if(!S.gameId){ S.gameId=newGid(); S.metaDirty=true; S.mv=(S.mv||0)+1; } }
-/* Empty the board. The line-up stays, ready for the next game. */
+/* Empty the board. The line-up stays, ready for the next game. The game just left (logged,
+   discarded or left) is remembered, so this phone does not open it again by itself. */
 function clearBoard(){
+  if(S.gameId) S.left=S.left.filter(function(x){ return x!==String(S.gameId); }).concat(String(S.gameId)).slice(-20);
   S.srv=[]; S.ops=[]; S.table=false; S.gameId=null; S.metaDirty=false; S.replace=false;
   S.tnames=null; S.acked=[false,false]; S.date=todayISO(); tablePhones=0;
   rebuild();
 }
 
 /* ---------------- shared tables ----------------
-   Every game scored on a phone with the family code is a table online. Other phones see
-   it under "At the table now" and can join; from then on every phone at the table adds,
+   Every game scored on a phone with the family code is a table online. A phone with an
+   empty board opens it by itself (autoJoin); otherwise it is under "At the table now",
+   with a Join button. From then on every phone at the table adds,
    edits and removes rounds, and each sees the others' within a few seconds. With no
    signal the phone keeps scoring and sends its changes when it can. */
 var tSending=false, tAgain=false, tKick=null, tLoopT=null, tablePhones=0;
@@ -1168,10 +1172,20 @@ function tableEnded(gid, lostSome){
           (lostSome ? '. Your last score came too late to count' : ''));
   });
 }
+/* An empty board opens the game being played, so every phone shows the same thing. Only
+   when there is exactly one, this phone has not left it, and nobody is busy here. */
+function autoJoin(){
+  if(liveList.length!==1 || S.gameId || S.rounds.length || current!=='game') return;
+  if($('in0').value.trim()!=='' || $('in1').value.trim()!=='') return;
+  var id=String(liveList[0].game_id);
+  if(S.left.indexOf(id)>=0 || S.ends.map(String).indexOf(id)>=0) return;
+  joinTable(liveList[0]);
+}
 function joinTable(t){
   if(S.rounds.length){ toast('Log or discard the game on your board first'); return; }
   if(S.table && S.gameId && S.gameId!==t.game_id) S.ends.push(S.gameId);   // our empty table
   S.gameId=t.game_id; S.table=true;
+  S.left=S.left.filter(function(x){ return x!==String(t.game_id); });
   S.srv=(t.rounds||[]).map(cleanRow); S.ops=[];
   if(Array.isArray(t.lineup) && t.lineup.length===4) S.lineup=t.lineup.map(String);
   S.tnames=Array.isArray(t.names)?t.names.map(String):null;
@@ -1192,7 +1206,7 @@ function listTables(){
     if(!res || res.ok===false) return;
     liveServerNow=Date.parse(res.now); liveAt=Date.now();
     liveList=(res.tables||[]).filter(function(t){ return String(t.game_id)!==String(S.gameId); });
-    renderNotes();
+    renderNotes(); autoJoin();
   }).catch(function(){});
 }
 /* Ticks every 3 seconds: at a table it fetches the table each tick; the list of tables
@@ -1212,7 +1226,8 @@ function ago(iso){
   var s=Math.max(0, Math.round(((liveServerNow||Date.parse(iso)) + (Date.now()-liveAt) - Date.parse(iso))/1000));
   if(s<60) return 'just now';
   if(s<3600) return Math.round(s/60)+' min ago';
-  return Math.round(s/3600)+' h ago';
+  if(s<172800) return Math.round(s/3600)+' h ago';
+  return Math.round(s/86400)+' days ago';
 }
 
 /* ---------------- render: This game ---------------- */

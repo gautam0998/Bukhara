@@ -44,8 +44,10 @@ phone keeps a full copy, so the app works with no signal and sends changes when 
 
 ### Scoring together (shared tables)
 
-Every game scored on a phone with the family code is a **table** online. Other phones see it
-on This game under **At the table now** and tap **Join**; from then on every phone at the
+Every game scored on a phone with the family code is a **table** online. A phone
+with an empty board opens it by itself. If that phone has its own game going, has left the
+table, or there is more than one, it is on This game under **At the table now**: tap **Join**.
+A game stays there until it is logged or discarded, even over several days. From then on every phone at the
 table adds, edits and removes rounds, and each sees the others' changes within about three
 seconds. The strip above the team cards says how many other phones are there.
 
@@ -151,7 +153,7 @@ Everything is in `index.html`:
 - Team names: editable in the app, tap them.
 - Number of restore points: `var MAXSNAP = 20;`
 
-After editing, bump the cache name in `sw.js` (`bukhara-v13` → `bukhara-v14`) so phones
+After editing, bump the cache name in `sw.js` (`bukhara-v14` → `bukhara-v15`) so phones
 pick up the new version instead of serving the cached old one.
 
 The poster used to end with four stat boxes and the last six games, controlled by
