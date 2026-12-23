@@ -60,7 +60,7 @@ seconds. The strip above the team cards says how many other phones are there.
 - **Finish & log game** on any phone logs it once and clears the board on every phone.
   **Discard** ends it for everyone too. **Leave** takes just this phone away.
 - **Undo:** removing a round, changing a score, discarding a game or deleting a logged game
-  shows an **Undo** button for 8 seconds. After that, a deleted game is still under
+  shows an **Undo** button for 20 seconds. After that, a deleted game is still under
   **Deleted games** at the bottom of History, on every phone, with a **Restore** button; for
   the game on the board there are restore points in Settings. Deleting a player can't be undone.
 - No signal: the phone keeps scoring and sends its rounds when it is back online.
@@ -157,7 +157,7 @@ Everything is in `index.html`:
 - Team names: editable in the app, tap them.
 - Number of restore points: `var MAXSNAP = 20;`
 
-After editing, bump the cache name in `sw.js` (`bukhara-v15` → `bukhara-v16`) so phones
+After editing, bump the cache name in `sw.js` (`bukhara-v16` → `bukhara-v17`) so phones
 pick up the new version instead of serving the cached old one.
 
 The poster used to end with four stat boxes and the last six games, controlled by

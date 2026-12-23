@@ -1035,13 +1035,13 @@ function paintStatus(){
   return setStatus('wait','Checking the online scorebook…');
 }
 
-/* A message with an Undo button, there for 8 seconds. run puts back what was done. */
+/* A message with an Undo button, there for 20 seconds. run puts back what was done. */
 function undoToast(msg,run){
   toast(msg);
   var t=$('toast'), b=document.createElement('button');
   b.textContent='Undo'; t.classList.add('act'); t.appendChild(b);
   b.addEventListener('click',function(){ t.classList.remove('show'); b.remove(); run(); });
-  clearTimeout(toastTimer); toastTimer=setTimeout(function(){ t.classList.remove('show'); },8000);
+  clearTimeout(toastTimer); toastTimer=setTimeout(function(){ t.classList.remove('show'); },20000);
 }
 
 /* ---------------- the board's rounds ----------------
