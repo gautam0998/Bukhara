@@ -95,21 +95,23 @@ That means **each phone keeps its own scores**. Sharing the link lets other peop
 the app; it does not show them your game. A shared live scoreboard would need a backend
 such as Supabase.
 
-## The gap between the pairs
+## Who is leading, and by how much
 
-The difference in score is shown wherever the scores are.
+The only difference the app shows is the lead: how far ahead one pair is of the other on
+running totals. It never shows the margin of a single round.
 
 - **Under the two team cards:** who is ahead and by how much ("♥ Gautam & Radhika ahead · by 240"),
   with a bar that pulls towards the leading pair's card. Level scores read "All square".
-- **After each round:** the round's card says who took it and by how much, and where the lead
-  stands now. The score pad itself stays as it was: two scores and their running totals.
+- **After each round:** the round's card says who took it and where the lead stands now
+  ("lead by 240", "take the lead by 30", "still ahead by 140").
 - **In History:** each game says who won and by how much.
-- **On the share image:** every round has its gap, and the chart shades the gap between the two lines.
+- **On the share image:** a **Lead** column says who led after every round and by how much,
+  and the chart shades the space between the two lines in the leader's colour.
 
 ## Celebrations
 
 - **A finished round** is dealt onto the table as a playing card: its rank is the round number and
-  its suit the pair that took it, with the margin, both scores and where the lead now stands. The
+  its suit the pair that took it, with both scores and where the lead now stands. The
   card then slides into that pair's team card, and the totals count up as it lands. Tap anywhere to
   skip it. On a shared table every phone shows it, also for a round finished on another phone.
   Joining a table, undoing a removed round, reopening a game and restore points show nothing.
@@ -128,10 +130,10 @@ A game is won by the higher total when it is logged; equal totals are "All squar
 These are two different jobs and the app treats them separately.
 
 **Sharing** uses **Share scoreboard image**, which draws a PNG poster of one game. From the
-top: who is in front (or who won) and by how much; both team cards with the gap on a brass
-disc between them; a chart of both running totals with the gap shaded in the leader's colour;
-every round with its scores, running totals and gap; three facts (rounds won, best round,
-biggest gap); and, once games are logged, this pairing's record against the other. The button
+top: who is in front (or who won) and by how much; both team cards with the lead on a brass
+disc between them; a chart of both running totals with the lead shaded in the leader's colour;
+every round with its scores, running totals and the lead after it; three facts (rounds won,
+best round, biggest lead); and, once games are logged, this pairing's record against the other. The button
 is on This game, on the end-of-game screen, and on every logged game in History (**Share
 image**), so a game can still be shared after it is logged.
 Photos appear straight in a WhatsApp chat, so nobody has to tap or open anything. On a

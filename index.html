@@ -359,7 +359,7 @@ button.prow{width:100%;background:none;border-left:0;border-right:0;border-top:0
 .card .pip .sv,.card .ghost .sv,.brandmark .sv{width:1em;height:1em;vertical-align:top;}
 .empty .suits .sv{margin:0 .18em;}
 .linkbox{display:block;width:100%;background:var(--pocket2);border:1px solid var(--line2);border-radius:11px;color:var(--bone);font-family:var(--mono);font-size:13px;padding:13px 12px;margin-bottom:8px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all;}
-/* ---- the gap between the pairs ----
+/* ---- who is leading ----
    One strip under the two cards: who is ahead and by how much, with a bar that pulls
    towards the leading pair's card (hearts sit on the left, spades on the right). */
 .lead{background:var(--pocket);border:1px solid var(--line);border-radius:14px;padding:10px 13px 12px;margin:-4px 0 16px;}
@@ -424,7 +424,6 @@ button.prow{width:100%;background:none;border-left:0;border-right:0;border-top:0
   text-wrap:balance;overflow-wrap:anywhere;font-variation-settings:'opsz' 144;}
 .dbig{font-family:var(--display);font-weight:800;font-size:3.7em;line-height:1;margin-top:.14em;color:var(--t);
   letter-spacing:-.02em;font-variant-numeric:lining-nums tabular-nums;font-variation-settings:'opsz' 144;}
-.dbig .pl{font-family:var(--sans);font-weight:600;font-size:.52em;vertical-align:.3em;margin-right:.04em;letter-spacing:0;}
 .ds{font-family:var(--mono);font-size:.74em;color:var(--inkmuted);margin-top:.5em;}
 .dnote{display:block;margin-top:.95em;padding-top:.8em;border-top:1px dashed rgba(29,26,22,.26);
   font-size:.74em;font-weight:600;color:var(--ink);line-height:1.5;}
@@ -1558,16 +1557,17 @@ function roundStory(i){
   return {
     side:g.side,
     say: g.side<0 ? 'Round '+(i+1)+' level, '+fmtSigned(r.a)+' each'
-                  : 'Round '+(i+1)+' to '+pairName(g.side)+' by '+g.by,
+                  : 'Round '+(i+1)+' to '+pairName(g.side)+', '+fmtSigned(g.side===0?r.a:r.b)+' to '+fmtSigned(g.side===0?r.b:r.a),
     html:'<div class="back"><i>'+SUIT[0]+SUIT[1]+'</i></div>'+
       '<div class="face paper '+(g.side<0?'sx':'s'+g.side)+'">'+
       '<span class="dbg">'+(g.side<0?SUITX.d:SUIT[g.side])+'</span>'+
       '<span class="ix">'+ix+'</span><span class="ix br">'+ix+'</span>'+
       '<div class="dmid"><div class="dk">Round '+(i+1)+'</div>'+
       '<div class="dn">'+esc(g.side<0?'Nothing in it':pairName(g.side))+'</div>'+
-      '<div class="dbig">'+(g.side<0?'Even':'<span class="pl">+</span>'+g.by)+'</div>'+
-      '<div class="ds"><span class="suit0">'+SUIT[0]+'</span> '+esc(fmtSigned(r.a))+' &nbsp;&middot;&nbsp; '+
-      '<span class="suit1">'+SUIT[1]+'</span> '+esc(fmtSigned(r.b))+'</div>'+
+      '<div class="dbig">'+(g.side<0?'Even':esc(fmtSigned(g.side===0?r.a:r.b)))+'</div>'+
+      '<div class="ds">'+(g.side<0
+        ? '<span class="suit0">'+SUIT[0]+'</span> '+esc(fmtSigned(r.a))+' &nbsp;&middot;&nbsp; <span class="suit1">'+SUIT[1]+'</span> '+esc(fmtSigned(r.b))
+        : 'to <span class="suit'+(1-g.side)+'">'+SUIT[1-g.side]+'</span> '+esc(fmtSigned(g.side===0?r.b:r.a)))+'</div>'+
       '<span class="dnote">'+chip+note+'</span></div></div>'
   };
 }
@@ -2429,7 +2429,7 @@ function seriesRecord(lu){
 }
 
 /* The poster, top to bottom: who is in front and by how much, the two cards with the
-   gap on a brass disc between them, how the game swung, every round with its gap, three
+   lead on a brass disc between them, how the game swung, every round with the lead after it, three
    facts about the game, and this pairing's record against the other. */
 function drawCard(D){
   var W=1080, P=64, GAP=28, IW=W-P*2, CH=300, RH=84;
@@ -2641,7 +2641,7 @@ function drawCard(D){
     x.textAlign='left';
   }
 
-  // ---- every round: the two scores with running totals, then the gap ----
+  // ---- every round: the two scores with running totals, then who led after it and by how much ----
   if(tableY!==null){
     shadowed(function(){ x.fillStyle=C.paper; rr(x,P-24,tableY-46,IW+48,tableH+46,18); x.fill(); });
     x.fillStyle='rgba(184,31,43,.5)'; x.fillRect(P+44,tableY-46,3,tableH+46);
@@ -2653,14 +2653,14 @@ function drawCard(D){
       x.textAlign='right'; x.fillStyle=INK[c2]; x.fillText(hn,colX[c2],tableY);
       drawSuit(c2,colX[c2]-x.measureText(hn).width-20,tableY-8,19,INK[c2]);
     }
-    x.textAlign='right'; x.fillStyle=C.inkmuted; x.fillText('GAP',gapX,tableY);
+    x.textAlign='right'; x.fillStyle=C.inkmuted; x.fillText('LEAD',gapX,tableY);
     x.textAlign='left';
     x.strokeStyle='rgba(29,26,22,.4)'; x.lineWidth=2;
     x.beginPath(); x.moveTo(P-24,tableY+22); x.lineTo(W-P+24,tableY+22); x.stroke();
     var gapCell=function(gp,gy,font,size,dim){
       x.textAlign='right'; x.font=font;
       if(gp.side<0){ x.font="500 "+Math.round(size*.95)+"px "+MONO; x.fillStyle=C.inkmuted; x.fillText('level',gapX,gy); x.textAlign='left'; return; }
-      var txt='+'+gp.by;
+      var txt=String(gp.by);
       x.fillStyle=INK[gp.side]; x.globalAlpha=dim; x.fillText(txt,gapX,gy);
       drawSuit(gp.side,gapX-x.measureText(txt).width-size*.75,gy-size*.36,size,INK[gp.side]);
       x.globalAlpha=1; x.textAlign='left';
@@ -2678,8 +2678,7 @@ function drawCard(D){
         x.fillText(fmtSigned(run[k][c3]),colX[c3],yy+28);
         x.textAlign='left';
       }
-      gapCell(took,yy,"600 30px "+MONO,24,1);
-      gapCell(gapOf(run[k][0],run[k][1]),yy+28,"500 21px "+MONO,17,.8);
+      gapCell(gapOf(run[k][0],run[k][1]),yy+13,"600 30px "+MONO,24,1);
       x.strokeStyle=C.rule; x.lineWidth=1.5;
       if(k<n-1){ x.beginPath(); x.moveTo(P-24,yy+44); x.lineTo(W-P+24,yy+44); x.stroke(); }
     }
@@ -2706,7 +2705,7 @@ function drawCard(D){
       drawSuit(facts.best.t,sx+13,by-20,28,LIGHT[facts.best.t]);
       line(parts,sx+40,by,true);
     });
-    box(2,'BIGGEST GAP',function(cx,by){
+    box(2,'BIGGEST LEAD',function(cx,by){
       var tg=gapOf(facts.top.d,0);
       if(tg.side<0){ x.textAlign='center'; x.fillStyle=C.bone; x.font=BIG; x.fillText('0',cx,by); x.textAlign='left'; return; }
       var parts=[[String(tg.by),BIG,LIGHT[tg.side]],['  R'+facts.top.r,"500 22px "+MONO,C.muted]];
