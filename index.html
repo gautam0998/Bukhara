@@ -376,15 +376,6 @@ button.prow{width:100%;background:none;border-left:0;border-right:0;border-top:0
 .tug i.r{left:50%;right:0;transform-origin:left center;background:var(--t1);}
 .tug b{position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;margin-left:-1px;border-radius:1px;background:var(--brass);}
 
-/* The gap column of the score pad: the round's margin on top, the running gap under it,
-   the same two-line grammar as the scores beside it. */
-.thead,.trow{grid-template-columns:1fr 1fr 60px 26px;}
-.thead span{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere;}
-.gapc{white-space:nowrap;}
-.gd{display:block;font-size:12.5px;font-weight:600;line-height:1.25;}
-.gr{display:block;font-size:10.5px;margin-top:4px;line-height:1.25;}
-.gd.lvl,.gr.lvl{color:var(--muted);font-weight:500;}
-.gapc .sv{width:.8em;height:.8em;vertical-align:-.06em;}
 .trow.fresh{animation:rowin 1.5s cubic-bezier(.16,1,.3,1) both;}
 @keyframes rowin{0%{background:rgba(228,185,91,.5);transform:translateY(-10px);opacity:0;}
   22%{transform:none;opacity:1;}100%{background:rgba(228,185,91,0);}}
@@ -860,10 +851,6 @@ function colorOf(t){ return t===0 ? 'var(--t0)' : 'var(--t1)'; }
 function pairName(t){ return boardLabel(t) || (t===0?'Pair 1':'Pair 2'); }
 /* Who is ahead of whom: side is 0, 1 or -1 (level), by is never negative. */
 function gapOf(a,b){ return { side: a===b ? -1 : (a>b?0:1), by: Math.abs(a-b) }; }
-function gapHtml(g,cls){
-  return g.side<0 ? '<span class="'+cls+' lvl">level</span>'
-       : '<span class="'+cls+'" style="color:'+colorOf(g.side)+'">'+SUIT[g.side]+' +'+g.by+'</span>';
-}
 /* What a game's rounds say beyond the totals: rounds taken by each pair, the best single
    round, how often the lead changed hands, and the widest gap there was. */
 function gameFacts(rounds){
@@ -1879,7 +1866,7 @@ function padHtml(rows, gid, names){
   names=names||[boardLabel(0)||'Pair 1', boardLabel(1)||'Pair 2'];
   var h='<div class="thead"><span class="rn">Rd</span>'+
         '<span style="color:var(--t0)">'+SUIT[0]+' '+esc(names[0])+'</span>'+
-        '<span style="color:var(--t1)">'+SUIT[1]+' '+esc(names[1])+'</span><span>Gap</span><span></span></div>';
+        '<span style="color:var(--t1)">'+SUIT[1]+' '+esc(names[1])+'</span><span></span></div>';
   var ra=0, rb=0, run=[];
   rows.forEach(function(r){ ra+=r.a||0; rb+=r.b||0; run.push([ra,rb]); });
   var g=gid!==null ? ' data-gid="'+gid+'"' : '';
@@ -1898,9 +1885,6 @@ function padHtml(rows, gid, names){
          '<span class="run" style="color:'+signColor(run[k][c],'var(--muted)')+'">'+
          fmtSigned(run[k][c])+'</span></span></div>';
     }
-    // the gap: this round's margin, and under it how far apart the pairs are after it
-    h+= rows[k].a===null||rows[k].b===null ? '<div class="cell gapc"></div>'
-       : '<div class="cell gapc">'+gapHtml(gapOf(rows[k].a,rows[k].b),'gd')+gapHtml(gapOf(run[k][0],run[k][1]),'gr')+'</div>';
     h+= gid!==null
       ? '<button class="x" data-gdel="'+gid+'" data-r="'+k+'" aria-label="Remove round '+(k+1)+'">&times;</button></div>'
       : '<button class="x" data-del="'+k+'" aria-label="Remove round '+(k+1)+'">&times;</button></div>';

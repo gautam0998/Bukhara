@@ -101,11 +101,10 @@ The difference in score is shown wherever the scores are.
 
 - **Under the two team cards:** who is ahead and by how much ("♥ Gautam & Radhika ahead · by 240"),
   with a bar that pulls towards the leading pair's card. Level scores read "All square".
-- **On the score pad:** a **Gap** column. Its top line is that round's margin, with the suit of the
-  pair that took the round; the smaller line under it is how far apart the pairs were after that
-  round. It is the same two-line reading as the scores beside it (round on top, running total under).
-- **In History:** each game says who won and by how much, and its opened score pad has the same
-  Gap column.
+- **After each round:** the round's card says who took it and by how much, and where the lead
+  stands now. The score pad itself stays as it was: two scores and their running totals.
+- **In History:** each game says who won and by how much.
+- **On the share image:** every round has its gap, and the chart shades the gap between the two lines.
 
 ## Celebrations
 
