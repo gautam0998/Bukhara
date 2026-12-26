@@ -95,13 +95,47 @@ That means **each phone keeps its own scores**. Sharing the link lets other peop
 the app; it does not show them your game. A shared live scoreboard would need a backend
 such as Supabase.
 
+## Who is leading, and by how much
+
+The only difference the app shows is the lead: how far ahead one pair is of the other on
+running totals. It never shows the margin of a single round.
+
+- **Under the two team cards:** who is ahead and by how much ("♥ Gautam & Radhika ahead · by 240"),
+  with a bar that pulls towards the leading pair's card. Level scores read "All square".
+- **After each round:** the round's card says who took it and where the lead stands now
+  ("lead by 240", "take the lead by 30", "still ahead by 140").
+- **In History:** each game says who won and by how much.
+- **On the share image:** a **Lead** column says who led after every round and by how much,
+  and the chart shades the space between the two lines in the leader's colour.
+
+## Celebrations
+
+- **A finished round** is dealt onto the table as a playing card: its rank is the round number and
+  its suit the pair that took it, with both scores and where the lead now stands. The
+  card then slides into that pair's team card, and the totals count up as it lands. Tap anywhere to
+  skip it. On a shared table every phone shows it, also for a round finished on another phone.
+  Joining a table, undoing a removed round, reopening a game and restore points show nothing.
+- **A finished game** (Finish & log game) fills the screen: the winning pair's ace with a crown,
+  the final score counting up, the margin, rounds won, and confetti. **Share scoreboard image**
+  is right there. Every phone at the table sees it when one of them logs the game.
+- **Reaching 1000** is on the round's card too. If both pairs get there in the same round the
+  banner says so once ("Both pairs reached 1000 in round 5"), and one **Done** answers for both.
+- A phone set to **reduce motion** gets none of the movement: a one-line message for the round,
+  and a still screen for the end of a game.
+
+A game is won by the higher total when it is logged; equal totals are "All square".
+
 ## Sharing vs backing up
 
 These are two different jobs and the app treats them separately.
 
-**Sharing** uses **Share scoreboard image**, which draws a PNG poster of the game just
-played: both team cards with their rails, a running-totals chart, and the round-by-round
-table. Once games are logged it also carries the series win record, one line of context.
+**Sharing** uses **Share scoreboard image**, which draws a PNG poster of one game. From the
+top: who is in front (or who won) and by how much; both team cards with the lead on a brass
+disc between them; a chart of both running totals with the lead shaded in the leader's colour;
+every round with its scores, running totals and the lead after it; three facts (rounds won,
+best round, biggest lead); and, once games are logged, this pairing's record against the other. The button
+is on This game, on the end-of-game screen, and on every logged game in History (**Share
+image**), so a game can still be shared after it is logged.
 Photos appear straight in a WhatsApp chat, so nobody has to tap or open anything. On a
 phone this opens the share sheet directly; on a desktop it downloads the image.
 
@@ -154,15 +188,16 @@ Everything is in `index.html`:
 
 - Target score: `var TARGET = 1000;` near the top of the script.
 - Share image width: `var W=1080` inside `drawCard()`.
+- How long a round's card stays up: the two `2010` timers in `startRound()`.
 - Team names: editable in the app, tap them.
 - Number of restore points: `var MAXSNAP = 20;`
 
-After editing, bump the cache name in `sw.js` (`bukhara-v16` → `bukhara-v17`) so phones
+After editing, bump the cache name in `sw.js` (`bukhara-v18` → `bukhara-v19`) so phones
 pick up the new version instead of serving the cached old one.
 
-The poster used to end with four stat boxes and the last six games, controlled by
-`arch.slice(-6)`. Both are gone: the picture is about the game just played, and the
-series win record is the only carry-over. That knob no longer exists.
+The poster used to end with four series stat boxes and the last six games, controlled by
+`arch.slice(-6)`. Both are gone: the picture is about one game, its three fact boxes are
+about that game only, and the series win record is the only carry-over.
 
 ## Colours
 
